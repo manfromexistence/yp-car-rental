@@ -1,0 +1,18 @@
+[package]
+name = "yp-auto-rental"
+version = "1.0.0"
+description = "YP Auto Rental — Unified Car Rental Management App (Customer, Staff, Admin)"
+authors = ["YP Auto Rental"]
+edition = "2021"
+
+[lib]
+name = "yp_auto_rental_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

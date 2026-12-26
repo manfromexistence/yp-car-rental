@@ -1,0 +1,6 @@
+{
+  "name": "YP Auto Rental",
+  "description": "One App. Three Roles. Complete Car Rental Management for Customers, Staff, and Admin.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
