@@ -1,0 +1,18 @@
+# Build output & caches
+.next
+.next-test*
+.next-preview
+node_modules
+*.tsbuildinfo
+*.log
+
+# Local-only data & tooling
+.env*
+!.env.example
+.yp-data
+.workbuddy-ai
+.git
+
+# Not part of the web deployment
+src-tauri
+inspirations

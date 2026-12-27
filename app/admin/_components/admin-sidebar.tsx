@@ -54,6 +54,7 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: "Main",
     items: [
+      { title: "Edit Website", url: "/cms", icon: Globe, editor: true, hint: "Change text & photos on the website" },
       { title: "Overview", url: "/admin", icon: LayoutDashboard, hint: "Today's numbers at a glance" },
       { title: "Bookings", url: "/admin/bookings", icon: CalendarCheck, badge: "bookings", hint: "Reservations & status updates" },
       { title: "Our Cars & Counter", url: "/admin/fleet", icon: Car, hint: "Walk-in rentals & the vehicle list" },
@@ -84,7 +85,6 @@ const NAV_GROUPS: NavGroup[] = [
     label: "Website & Settings",
     items: [
       { title: "Reports", url: "/admin/reports", icon: ChartBar, hint: "How the business is doing" },
-      { title: "Edit Website", url: "/cms", icon: Globe, editor: true, hint: "Change text & photos on the website" },
       { title: "Settings", url: "/admin/settings", icon: Settings, hint: "Business info & rental rules" },
     ],
   },
