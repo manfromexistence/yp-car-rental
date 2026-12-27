@@ -43,7 +43,7 @@ export function CollectionSection() {
           {accessories.map((accessory) => (
             <div key={accessory.id} className="group flex-shrink-0 w-[75vw] snap-center">
               {/* Image */}
-              <div className="relative aspect-[2/3] overflow-hidden rounded-2xl bg-secondary">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-secondary">
                 <FadeImage
                   src={accessory.image || "/mono/placeholder.svg"}
                   alt={accessory.name}
@@ -77,7 +77,7 @@ export function CollectionSection() {
           {accessories.map((accessory) => (
             <div key={accessory.id} className="group">
               {/* Image */}
-              <div className="relative aspect-[2/3] overflow-hidden rounded-2xl bg-secondary">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-secondary">
                 <FadeImage
                   src={accessory.image || "/mono/placeholder.svg"}
                   alt={accessory.name}

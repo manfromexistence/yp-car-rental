@@ -52,23 +52,23 @@ interface NavGroup {
 
 const NAV_GROUPS: NavGroup[] = [
   {
-    label: "Core",
+    label: "Main",
     items: [
-      { title: "Overview", url: "/admin", icon: LayoutDashboard, hint: "KPIs, trends & quick actions" },
+      { title: "Overview", url: "/admin", icon: LayoutDashboard, hint: "Today's numbers at a glance" },
       { title: "Bookings", url: "/admin/bookings", icon: CalendarCheck, badge: "bookings", hint: "Reservations & status updates" },
-      { title: "Fleet / POS Desk", url: "/admin/fleet", icon: Car, hint: "Walk-in booking & vehicle grid" },
+      { title: "Our Cars & Counter", url: "/admin/fleet", icon: Car, hint: "Walk-in rentals & the vehicle list" },
     ],
   },
   {
-    label: "Fleet & Operations",
+    label: "Daily Operations",
     items: [
       {
-        title: "Rental Operations",
+        title: "Schedules & Pricing",
         url: "/admin/operations",
         icon: CalendarClock,
         hint: "Pricing, coupons, blocked dates & inspections",
       },
-      { title: "GPS Tracking", url: "/admin/gps", icon: MapPin, hint: "Live telemetry, speed & location" },
+      { title: "Live Car Tracking", url: "/admin/gps", icon: MapPin, hint: "Where each car is right now" },
       { title: "Contracts", url: "/admin/contracts", icon: FileText, hint: "Rental agreements & signatures" },
       { title: "Invoices", url: "/admin/invoices", icon: ReceiptText, hint: "Receipts & billing history" },
     ],
@@ -77,15 +77,15 @@ const NAV_GROUPS: NavGroup[] = [
     label: "People",
     items: [
       { title: "Customers", url: "/admin/customers", icon: Users, hint: "Renter accounts & history" },
-      { title: "Staff", url: "/admin/staff", icon: UserCog, hint: "Team, roles & permissions" },
+      { title: "Team", url: "/admin/staff", icon: UserCog, hint: "Staff accounts, roles & duties" },
     ],
   },
   {
-    label: "System",
+    label: "Website & Settings",
     items: [
-      { title: "Reports", url: "/admin/reports", icon: ChartBar, hint: "Revenue & fleet analytics" },
-      { title: "Website CMS", url: "/cms", icon: Globe, editor: true, hint: "Opens the visual website editor" },
-      { title: "Settings", url: "/admin/settings", icon: Settings, hint: "Business rules & preferences" },
+      { title: "Reports", url: "/admin/reports", icon: ChartBar, hint: "How the business is doing" },
+      { title: "Edit Website", url: "/cms", icon: Globe, editor: true, hint: "Change text & photos on the website" },
+      { title: "Settings", url: "/admin/settings", icon: Settings, hint: "Business info & rental rules" },
     ],
   },
 ];

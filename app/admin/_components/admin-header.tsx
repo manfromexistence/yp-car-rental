@@ -9,13 +9,13 @@ import { SidebarTrigger } from "@admin3/components/ui/sidebar";
 
 const PAGE_TITLES: Record<string, string> = {
   "/admin": "Overview",
-  "/admin/operations": "Rental Operations",
+  "/admin/operations": "Schedules & Pricing",
   "/admin/bookings": "Bookings",
-  "/admin/fleet": "Fleet / POS Desk",
+  "/admin/fleet": "Our Cars & Counter",
   "/admin/invoices": "Invoices",
   "/admin/customers": "Customers",
-  "/admin/staff": "Staff",
-  "/admin/gps": "GPS Tracking",
+  "/admin/staff": "Team",
+  "/admin/gps": "Live Car Tracking",
   "/admin/contracts": "Contracts",
   "/admin/reports": "Reports",
   "/admin/settings": "Settings",
