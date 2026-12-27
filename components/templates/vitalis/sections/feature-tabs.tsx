@@ -1,9 +1,10 @@
 "use client";
 
 import React from "react";
-import { BrandCopy } from "../Brand";
+import { getTemplateCopy } from "../copy";
 
-export function FeatureTabs() {
+export function FeatureTabs({ branded = false }: { branded?: boolean }) {
+  const copy = getTemplateCopy(branded);
   const [activeTab, setActiveTab] = React.useState("Tab 1");
 
   return (
@@ -16,41 +17,25 @@ export function FeatureTabs() {
         <div className="content-wrapper feature-tab">
           <div className="tab-feature-title">
             <div className="headline">
-              <p className="label">LONGEVITY SUITE</p>
-              <h2 className="heading-2">Designed to Empower Your Lifespan</h2>
+              <p className="label">{copy.tabsLabel}</p>
+              <h2 className="heading-2">{copy.tabsHeading}</h2>
             </div>
-            <p className="body-text-16 width-530px">Unifying wearable biometrics, circadian sleep analysis, and metabolic nutrition into actionable daily guidance.</p>
+            <p className="body-text-16 width-530px">{copy.tabsDescription}</p>
           </div>
           <div data-current="Tab 4" data-easing="ease" data-duration-in="300" data-duration-out="100" className="tabs w-tabs">
             <div className="feature-tab-menu w-tab-menu">
-              <a onClick={() => setActiveTab("Tab 1")} data-w-tab="Tab 1" className={`feature-tab-item w-inline-block w-tab-link cursor-pointer ${activeTab === "Tab 1" ? "w--current" : ""}`}>
-                <img loading="lazy" src="/vitalis/assets/67062a3f366fbbc084f436a2_Tab_Icon_1.svg" alt="" className="tab-icon"/>
-                <div className="tab-heading">
-                  <h6 className="tab-title">Circadian Alignment</h6>
-                  <p className="body-text-16"><BrandCopy>Vitalis maps your optimal sleep and light exposure windows to optimize melatonin and cortisol rhythms.</BrandCopy></p>
-                </div>
-              </a>
-              <a onClick={() => setActiveTab("Tab 2")} data-w-tab="Tab 2" className={`feature-tab-item w-inline-block w-tab-link cursor-pointer ${activeTab === "Tab 2" ? "w--current" : ""}`}>
-                <img loading="lazy" src="/vitalis/assets/67062a3ff85690c9d1512d7c_Tab_Icon_2.svg" alt="" className="tab-icon"/>
-                <div className="tab-heading">
-                  <h6 className="tab-title">Nutritional Biomarkers</h6>
-                  <p className="body-text-16">Track glycemic response and micronutrient density to eliminate inflammation and energy crashes.</p>
-                </div>
-              </a>
-              <a onClick={() => setActiveTab("Tab 3")} data-w-tab="Tab 3" className={`feature-tab-item w-inline-block w-tab-link cursor-pointer ${activeTab === "Tab 3" ? "w--current" : ""}`}>
-                <img loading="lazy" src="/vitalis/assets/67062a3f4a94d043eeec1b6e_Tab_Icon_3.svg" alt="" className="tab-icon"/>
-                <div className="tab-heading">
-                  <h6 className="tab-title">VO2 Max & Cardio Longevity</h6>
-                  <p className="body-text-16">Zone 2 conditioning models forecast cardiovascular health span and aerobic capacity over decades.</p>
-                </div>
-              </a>
-              <a onClick={() => setActiveTab("Tab 4")} data-w-tab="Tab 4" className={`feature-tab-item w-inline-block w-tab-link cursor-pointer ${activeTab === "Tab 4" ? "w--current" : ""}`}>
-                <img loading="lazy" src="/vitalis/assets/67062a3fa7c31de9a0f3b115_Tab_Icon_4.svg" alt="" className="tab-icon"/>
-                <div className="tab-heading">
-                  <h6 className="tab-title">Physician & Family Sync</h6>
-                  <p className="body-text-16">Securely share encrypted clinical reports and biomarker trends with your personal physician or longevity clinic.</p>
-                </div>
-              </a>
+              {copy.tabsItems.map((item, index) => {
+                const tab = `Tab ${index + 1}`;
+                return (
+                  <a key={tab} onClick={() => setActiveTab(tab)} data-w-tab={tab} className={`feature-tab-item w-inline-block w-tab-link cursor-pointer ${activeTab === tab ? "w--current" : ""}`}>
+                    <img loading="lazy" src={`/vitalis/assets/67062a3f${["366fbbc084f436a2_Tab_Icon_1", "f85690c9d1512d7c_Tab_Icon_2", "4a94d043eeec1b6e_Tab_Icon_3", "a7c31de9a0f3b115_Tab_Icon_4"][index]}.svg`} alt="" className="tab-icon"/>
+                    <div className="tab-heading">
+                      <h6 className="tab-title">{item.title}</h6>
+                      <p className="body-text-16">{item.body}</p>
+                    </div>
+                  </a>
+                );
+              })}
             </div>
             <div className="feature-tabs-content w-tab-content">
               <div data-w-tab="Tab 1" className={`tab-pane-tab-1 w-tab-pane ${activeTab === "Tab 1" ? "w--tab-active" : ""}`} style={{ display: activeTab === "Tab 1" ? "block" : "none" }}>

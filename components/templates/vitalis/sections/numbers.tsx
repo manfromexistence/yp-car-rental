@@ -1,7 +1,8 @@
 import React from "react";
-import { BrandCopy } from "../Brand";
+import { getTemplateCopy } from "../copy";
 
-export function Numbers() {
+export function Numbers({ branded = false }: { branded?: boolean }) {
+  const copy = getTemplateCopy(branded);
   return (
     <section className="numbers section-padding remove-top-padding">
       <div className="w-layout-blockcontainer site-container w-container">
@@ -9,20 +10,18 @@ export function Numbers() {
           <div className="text-content number">
             <div className="title">
               <div className="headline">
-                <p className="label">CLINICAL IMPACT</p>
-                <h3 className="heading-3"><BrandCopy>How Vitalis Has Helped Thousands Extend Health Span</BrandCopy></h3>
+                <p className="label">{copy.numbersLabel}</p>
+                <h3 className="heading-3">{copy.numbersHeading}</h3>
               </div>
-              <p className="body-text-16">Join a global community optimizing cellular longevity, cardiovascular resilience, and metabolic vitality with continuous biomarker telemetry.</p>
+              <p className="body-text-16">{copy.numbersDescription}</p>
             </div>
             <div className="counters-wrapper">
-              <div className="counter">
-                <h4 className="heading-4">94%</h4>
-                <p className="counter-text">Report improved sleep & recovery</p>
-              </div>
-              <div className="counter">
-                <h4 className="heading-4">3.8 Yrs</h4>
-                <p className="counter-text">Average biological age reduction</p>
-              </div>
+              {copy.numbersCounters.map((counter) => (
+                <div className="counter" key={counter.label}>
+                  <h4 className="heading-4">{counter.value}</h4>
+                  <p className="counter-text">{counter.label}</p>
+                </div>
+              ))}
             </div>
           </div>
           <div className="image-box number">

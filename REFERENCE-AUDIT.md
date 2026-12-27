@@ -40,7 +40,7 @@ The server acquires a SQLite write lock before reading the state for each mutati
 
 ## Landing page
 
-The root route renders the 12-section Vitalis layout as a template with YP Auto Rental branding and logo throughout (navbar, CTAs, brand mentions, footer tagline and copyright), plus the same bottom dock as `/heath/` and `/health/`. Section order, images and layout are unchanged. Both `/heath/` and `/health/` serve the unbranded Vitalis template with the bottom dock active on the Health entry. Optional sandbox links appear only when those routes are installed. The CMS still manages the separate rental layout and shared fleet.
+The root route renders the 12-section Vitalis layout as a template with YP Auto Rental branding, logo and full project copy (headline, descriptions, labels, daily/weekly rates from `DEFAULT_CMS_DATA`, Miami reviews, CTA and footer columns/links/legal), plus the same bottom dock as `/heath/` and `/health/`. Section order, images and layout are unchanged; graphics remain template placeholders. Both `/heath/` and `/health/` serve the untouched Vitalis template with the bottom dock active on the Health entry. Optional sandbox links appear only when those routes are installed. The CMS still manages the separate rental layout and shared fleet.
 
 The rental CMS layout includes search, a filterable fleet preview, rental extras, pickup locations and rental FAQs. Extras use the same weekly prices as checkout. Selecting a location fills the search form. Airport locations also activate the airport pickup tab.
 

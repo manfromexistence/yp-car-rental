@@ -1,11 +1,13 @@
 import React from "react";
+import { getTemplateCopy } from "../copy";
 
-export function Brands() {
+export function Brands({ branded = false }: { branded?: boolean }) {
+  const copy = getTemplateCopy(branded);
   return (
     <section className="brand-section">
       <div className="w-layout-blockcontainer site-container w-container">
         <div className="content-wrapper brand">
-          <h6 className="heading-6">Validated by leading longevity clinics, cardiologists, and performance researchers</h6>
+          <h6 className="heading-6">{copy.brandsHeading}</h6>
           <div className="brand-logo-wrapper">
             <img src="/vitalis/assets/67060f057f0a09ac37fee788_Logos.svg" loading="lazy" alt="" className="brand-logo"/>
             <img src="/vitalis/assets/67060f05f85690c9d13717ae_Logos__1_.svg" loading="lazy" alt="" className="brand-logo"/>

@@ -1,7 +1,8 @@
 import React from "react";
-import { BrandCopy, BrandCta } from "../Brand";
+import { getTemplateCopy } from "../copy";
 
-export function Hero() {
+export function Hero({ branded = false }: { branded?: boolean }) {
+  const copy = getTemplateCopy(branded);
   return (
     <section className="hero section-padding">
       <div className="blur-shape-left">
@@ -16,25 +17,25 @@ export function Hero() {
                 <p className="body-text-14 text-neutral-01">New</p>
               </div>
               <div className="badge-text">
-                <p className="body-text-14">Your Smart Health & Longevity Companion</p>
+                <p className="body-text-14">{copy.heroBadge}</p>
                 <img src="/vitalis/assets/670508ba32832a1b45838226_chevron-right.svg" loading="lazy" alt="" className="chevron-right"/>
               </div>
             </div>
-            <h1 className="display-heading-1">The Ultimate Health & Longevity Companion</h1>
-            <p className="body-text-18 max-width-500">Empowering you to master your biomarkers, optimize sleep architecture, and extend your health span with clinically backed insights.</p>
+            <h1 className="display-heading-1">{copy.heroTitle}</h1>
+            <p className="body-text-18 max-width-500">{copy.heroDescription}</p>
             <div className="buttons">
-              <a data-w-id="df12e67a-1ff7-629b-9229-95f3476a0de6" href="#pricing" className="button w-inline-block">
+              <a data-w-id="df12e67a-1ff7-629b-9229-95f3476a0de6" href={copy.heroPrimaryHref} className="button w-inline-block">
                 <div className="button-area">
-                  <p className="button-text"><BrandCta /></p>
+                  <p className="button-text">{copy.heroPrimaryCta}</p>
                 <div className="button-icon-wrapper">
                   <img src="/vitalis/assets/6704dc194e4c7523ed29dfdd_Right_Icon.svg" loading="lazy" alt="" className="button-right-icon"/>
                   <img src="/vitalis/assets/6704dc194e4c7523ed29dfdd_Right_Icon.svg" loading="lazy" alt="" className="button-right-icon-hover"/>
                 </div>
               </div>
             </a>
-            <a href="#features" className="button secondary w-inline-block">
+            <a href={copy.featuresCards[0].ctaHref} className="button secondary w-inline-block">
               <div className="button-area">
-                <p className="secondary-button-text">Explore Biomarkers</p>
+                <p className="secondary-button-text">{copy.heroSecondaryCta}</p>
               </div>
             </a>
           </div>
@@ -42,8 +43,8 @@ export function Hero() {
         <div className="bottom-content">
           <div className="hero-card-left">
             <div className="title">
-              <h4 className="heading-4">Biological Age Tracking</h4>
-              <p className="body-text-16">Monitor cellular vitality, autonomic recovery, and cardiovascular longevity in real time.</p>
+              <h4 className="heading-4">{copy.heroLeftTitle}</h4>
+              <p className="body-text-16">{copy.heroLeftDescription}</p>
             </div>
             <div className="user">
               <div className="users-image">
@@ -52,8 +53,8 @@ export function Hero() {
                 <img src="/vitalis/assets/670510983fbd35e24d3d5d9b_User_1.png" loading="lazy" alt="" className="user-image _2"/>
               </div>
               <div className="active-user">
-                <h4 className="heading-4">450K+</h4>
-                <p className="body-text-16">Active Members</p>
+                <h4 className="heading-4">{copy.heroLeftStat}</h4>
+                <p className="body-text-16">{copy.heroLeftStatLabel}</p>
               </div>
             </div>
           </div>
@@ -70,11 +71,11 @@ export function Hero() {
               <img src="/vitalis/assets/6706086685f16a427e1f0058_Group_34616.svg" loading="lazy" alt="" className="star-icon"/>
               <img src="/vitalis/assets/6706086685f16a427e1f0058_Group_34616.svg" loading="lazy" alt="" className="star-icon"/>
             </div>
-            <h4 className="heading-4">Clinically transformative</h4>
-            <p className="body-text-16"><BrandCopy>Vitalis completely changed how I track recovery, HRV, and sleep architecture every single day.</BrandCopy></p>
+            <h4 className="heading-4">{copy.heroRightTitle}</h4>
+            <p className="body-text-16">{copy.heroRightQuote}</p>
             <div className="line">
             </div>
-            <p className="trustpilot-reviewer-name">Dr. Elena Vance, MD</p>
+            <p className="trustpilot-reviewer-name">{copy.heroRightAuthor}</p>
           </div>
         </div>
       </div>

@@ -1,8 +1,10 @@
 "use client";
 
 import React from "react";
+import { getTemplateCopy } from "../copy";
 
-export function Cta() {
+export function Cta({ branded = false }: { branded?: boolean }) {
+  const copy = getTemplateCopy(branded);
   const [emailSubmitted, setEmailSubmitted] = React.useState(false);
 
   return (
@@ -11,15 +13,15 @@ export function Cta() {
         <div className="content-wrapper cta">
           <div className="cta-content">
             <div className="title max-width">
-              <h3 className="heading-3">Receive weekly clinical longevity insights & protocols</h3>
-              <p className="body-text-16">Join 150,000+ clinicians and longevity researchers advancing preventative health.</p>
+              <h3 className="heading-3">{copy.ctaHeading}</h3>
+              <p className="body-text-16">{copy.ctaDescription}</p>
             </div>
             <div className="newsletter-form">
               <div className="subscribe-form-wrapper w-form">
                 <form onSubmit={(e) => { e.preventDefault(); setEmailSubmitted(true); }} id="email-form" name="email-form" style={{ display: emailSubmitted ? "none" : "flex" }} data-name="Email Form" method="get" className="subscribe-form" data-wf-page-id="6704c5e36b41250d70362ffc" data-wf-element-id="56d361c2-7db1-3316-f453-64df1852681d">
                   <img src="/vitalis/assets/670cf60cb2fd8db75ab321c7_mail.svg" loading="lazy" alt="" className="email-icon"/>
                   <input className="email-input w-input" maxLength={256} name="email-2" data-name="Email 2" placeholder="Enter your email" type="email" id="email-2" required/>
-                  <input type="submit" data-wait="Please wait..." className="submit-button w-button" value="Subscribe"/>
+                  <input type="submit" data-wait="Please wait..." className="submit-button w-button" value={copy.ctaSubmit}/>
                 </form>
                 <div className="w-form-done" style={{ display: emailSubmitted ? "block" : "none" }}>
                   <div>Thank you! Your submission has been received!</div>
@@ -28,7 +30,7 @@ export function Cta() {
                   <div>Oops! Something went wrong while submitting the form.</div>
                 </div>
               </div>
-              <p className="body-text-14">We respect your medical privacy. Encrypted and zero-spam guaranteed.</p>
+              <p className="body-text-14">{copy.ctaFootnote}</p>
             </div>
           </div>
           <div className="cta-image-wrapper">

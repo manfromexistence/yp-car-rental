@@ -1,62 +1,46 @@
 import React from "react";
-import { BrandLogo, BrandText } from "../Brand";
+import Link from "next/link";
+import { BrandLogo } from "../Brand";
+import { getTemplateCopy } from "../copy";
 
-export function Footer() {
+function FooterItem({ href, label }: { href: string; label: string }) {
+  if (href.startsWith("#") || href.startsWith("http")) {
+    return <a href={href} className="footer-item">{label}</a>;
+  }
+  return <Link href={href} className="footer-item">{label}</Link>;
+}
+
+export function Footer({ branded = false }: { branded?: boolean }) {
+  const copy = getTemplateCopy(branded);
   return (
     <section className="footer section-padding remove-bottom-padding">
       <div className="w-layout-blockcontainer site-container w-container">
         <div data-w-id="6c26764e-d32e-87d4-e857-f362208b64ca" className="footer-content-wrapper">
           <div className="footer-top">
             <div className="footer-widget-1">
-              <BrandLogo className="logo" />
-              <p className="body-text-16">
-                <BrandText
-                  yp="One app. Three roles. Complete car rental management for customers, staff, and admin."
-                  template="Empowering you to master your biomarkers, optimize sleep architecture, and extend your health span."
-                />
-              </p>
+              <BrandLogo branded={branded} className="logo" />
+              <p className="body-text-16">{copy.footerDescription}</p>
             </div>
             <div className="footer-items-wrapper">
-              <div className="footer-widget-2">
-                <p className="body-text-16 medium">Platform</p>
-                <div className="footer-item-wrapper">
-                  <a href="#features" className="footer-item">Biomarkers</a>
-                  <a href="#key-benefits" className="footer-item">Longevity</a>
-                  <a href="#pricing" className="footer-item">Plans</a>
+              {copy.footerColumns.map((column) => (
+                <div className="footer-widget-2" key={column.title}>
+                  <p className="body-text-16 medium">{column.title}</p>
+                  <div className="footer-item-wrapper">
+                    {column.links.map((link) => <FooterItem key={link.label} href={link.href} label={link.label} />)}
+                  </div>
                 </div>
-              </div>
-              <div className="footer-widget-2">
-                <p className="body-text-16 medium">Science</p>
-                <div className="footer-item-wrapper">
-                  <a href="#" className="footer-item">Clinical Studies</a>
-                  <a href="#" className="footer-item">Whitepapers</a>
-                  <a href="#" className="footer-item">Physician Portal</a>
-                </div>
-              </div>
-              <div className="footer-widget-2">
-                <p className="body-text-16 medium">Legal & Trust</p>
-                <div className="footer-item-wrapper">
-                  <a href="#" className="footer-item">HIPAA Compliance</a>
-                  <a href="#" className="footer-item">Privacy Policy</a>
-                  <a href="#" className="footer-item">Terms of Service</a>
-                </div>
-              </div>
+              ))}
               <div className="download-button-wrapper">
-                <a href="https://www.apple.com/app-store/" className="download-button w-inline-block">
+                <a href={copy.storeHrefs.appStore} className="download-button w-inline-block">
                   <img loading="lazy" src="/vitalis/assets/6704c5e36b41250d7036305e_App_Store.svg" alt="" className="download-button"/>
                 </a>
-                <a href="https://play.google.com/store/apps?hl=en_US" className="download-button w-inline-block">
+                <a href={copy.storeHrefs.playStore} className="download-button w-inline-block">
                   <img loading="lazy" src="/vitalis/assets/6704c5e36b41250d7036305f_Play_Store.svg" alt="" className="download-button"/>
                 </a>
               </div>
             </div>
           </div>
-          <p className="body-text-16 medium">
-            <BrandText
-              yp="© Copyright 2026, All Rights Reserved by YP Auto Rental LLC."
-              template="© Copyright 2026, All Rights Reserved by Vitalis Health Inc."
-            />
-          </p>
+          <p className="body-text-16 medium">{copy.footerLegal}</p>
       </div>
     </div>
     </section>
