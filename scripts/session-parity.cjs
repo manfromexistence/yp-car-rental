@@ -117,12 +117,23 @@ const repo = path.resolve(__dirname, '..');
     /* ------------------------------------------------------------------ */
     const pub = await makeContext('public');
     await goto(pub.page, '/');
-    await pub.page.waitForSelector('.yp-landing-scope', { timeout: 60000 });
-    assert.match(
-      (await pub.page.locator('.yp-landing-scope h1').first().innerText()).replace(/\s+/g, ' '),
-      /Skip the counter/,
-    );
-    assert.equal(await pub.page.locator('[data-dev-dock]').count(), 0);
+    await pub.page.getByRole('link', { name: 'YP Auto Rental home', exact: true }).waitFor();
+    const homeSections = await pub.page.locator('.vitalis-scope main > section').allTextContents();
+    assert.equal(homeSections.length, 12);
+    const dock = pub.page.locator('[data-dev-dock]');
+    await dock.getByRole('link', { name: 'Home', exact: true }).waitFor();
+    const links = await dock.locator('a').evaluateAll((items) => items.map((a) => a.href));
+    await dock.getByRole('link', { name: 'Health (Vitalis)' }).click();
+    await pub.page.waitForURL('**/heath/');
+    assert.deepEqual(await pub.page.locator('.vitalis-scope main > section').allTextContents(), homeSections);
+    assert.deepEqual(await dock.locator('a').evaluateAll((items) => items.map((a) => a.href)), links);
+    await goto(pub.page, '/health/');
+    assert.deepEqual(await pub.page.locator('.vitalis-scope main > section').allTextContents(), homeSections);
+    await dock.getByRole('link', { name: 'Health (Vitalis)' }).waitFor();
+    assert.equal(await dock.getByRole('link', { name: 'Health (Vitalis)' }).getAttribute('aria-current'), 'page');
+    assert.deepEqual(await dock.locator('a').evaluateAll((items) => items.map((a) => a.href)), links);
+    await dock.getByRole('link', { name: 'Home', exact: true }).click();
+    await pub.page.waitForURL(base + '/');
 
     let ws = await waitWorkspace(
       pub.page,
@@ -207,7 +218,7 @@ const repo = path.resolve(__dirname, '..');
     assert.equal(ws.state.bookings.length, 1);
     assert.equal(ws.state.staffMembers.length, 4);
 
-    // CMS data persists to the shared database and reaches anonymous / after reload.
+    // CMS data remains available to the rental storefront independently of the Health homepage.
     const originalData = ws.state.data;
     const originalPublished = ws.state.publishedAt;
     const editedData = JSON.parse(JSON.stringify(originalData));
@@ -218,8 +229,8 @@ const repo = path.resolve(__dirname, '..');
     });
     assert.equal(cmsSaved.status, 200, JSON.stringify(cmsSaved.body));
     await pub.page.goto(base + '/', { waitUntil: 'domcontentloaded' });
-    await pub.page.waitForSelector('.yp-landing-scope', { timeout: 60000 });
-    await pub.page.getByRole('heading', { name: 'Shared database headline for Miami' }).waitFor();
+    assert.equal((await workspace(pub.page)).state.data.hero.headline, editedData.hero.headline);
+    assert.deepEqual(await pub.page.locator('.vitalis-scope main > section').allTextContents(), homeSections);
     const cmsRestored = await api(admin.page, 'cms.save', {
       data: originalData,
       publishedAt: originalPublished,

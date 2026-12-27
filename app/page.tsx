@@ -1,5 +1,1 @@
-import { YpAppEntry } from '@/components/shell/YpAppEntry';
-
-export default function HomePage() {
-  return <YpAppEntry />;
-}
+export { default } from "./heath/page";

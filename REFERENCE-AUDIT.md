@@ -40,7 +40,9 @@ The server acquires a SQLite write lock before reading the state for each mutati
 
 ## Landing page
 
-The homepage includes search, a filterable fleet preview, rental extras, pickup locations and rental FAQs. Extras use the same weekly prices as checkout. Selecting a location fills the search form. Airport locations also activate the airport pickup tab.
+The root route renders the Health template with YP branding in its top navigation and the same bottom dock as `/heath/` and `/health/`. Both `/heath/` and `/health/` serve the identical Health page, with the bottom dock active on the Health entry. Optional sandbox links appear only when those routes are installed. The CMS still manages the separate rental layout and shared fleet.
+
+The rental CMS layout includes search, a filterable fleet preview, rental extras, pickup locations and rental FAQs. Extras use the same weekly prices as checkout. Selecting a location fills the search form. Airport locations also activate the airport pickup tab.
 
 The App Store and Google Play badges appear only in the footer. The default links open the general storefronts. When YP publishes its apps, enter the direct listing URLs under CMS → Footer Links. The large app promotion and phone mockup remain removed.
 
@@ -60,7 +62,7 @@ Verification coverage
 - `bun run test:session`: all checks passed, with zero unexpected console/page errors:
   - Anonymous visitors read only the public workspace, are redirected from `/admin/`, `/staff/`, `/cms/`, `/customer/` to `/sign-in/`, and receive 401 on writes and Zoho reads.
   - Customer A cannot call admin/staff mutations (403) or open private routes; Customer B cannot see Customer A's booking.
-  - Admin creates a seasonal rate, a 10% coupon, edits CMS content (persisted for anonymous `/`), reconciles a payment, and creates a POS booking.
+  - Admin creates a seasonal rate, a 10% coupon, edits CMS content (persisted in the workspace), reconciles a payment, and creates a POS booking.
   - Customer A checks out a two-day rental for $207 with a $50 deposit, matching the admin POS quote; the booking persists after reload.
   - Staff completes pickup and return inspections with photo records; statuses, payments and inspection counts persist in the shared DB.
   - Customer and staff replies cross sessions without exposing the conversation to Customer B, and a staff vehicle submission publishes into the shared fleet visible to anonymous visitors.

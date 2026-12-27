@@ -15,17 +15,18 @@ import {
   Wand2,
 } from "lucide-react";
 
+const installed = new Set(process.env.NEXT_PUBLIC_DOCK_SANDBOXES?.split(","));
 const routes = [
   { href: "/", label: "Home", icon: Home },
   { href: "/cms", label: "Visual CMS", icon: Globe },
-  { href: "/spylt-recreate", label: "Spylt", icon: Sparkles },
+  { optional: true, href: "/spylt-recreate", label: "Spylt", icon: Sparkles },
   { href: "/heath", label: "Health (Vitalis)", icon: Wand2 },
-  { href: "/mono", label: "Mono", icon: ShoppingBag },
-  { href: "/theme", label: "Tweakcn Theme", icon: Palette },
+  { optional: true, href: "/mono", label: "Mono", icon: ShoppingBag },
+  { optional: true, href: "/theme", label: "Tweakcn Theme", icon: Palette },
   { href: "/admin", label: "YP Admin", icon: LayoutDashboard },
-  { href: "/admin2", label: "Admin2", icon: UserCog },
-  { href: "/admin3", label: "Admin3 (Studio)", icon: UserCog },
-];
+  { optional: true, href: "/admin2", label: "Admin2", icon: UserCog },
+  { optional: true, href: "/admin3", label: "Admin3 (Studio)", icon: UserCog },
+].filter(route => !route.optional || installed.has(route.href));
 
 /** Routes where the dock is hidden by default for a production-ready client view. */
 function normalizePath(pathname: string): string {
@@ -38,7 +39,6 @@ function normalizePath(pathname: string): string {
 function hideByDefault(pathname: string): boolean {
   const p = normalizePath(pathname);
   return (
-    p === "/" ||
     /^\/(staff|customer|fleet|sign-in|sign-up|access-denied)(\/|$)/.test(p) ||
     p === "/cms" ||
     p === "/cms-preview" ||
@@ -92,16 +92,14 @@ export default function GlobalDock() {
       data-dev-dock="true"
       title="Dev dock — press Ctrl+Shift+D to toggle"
     >
-      <Dock>
+      <Dock className="max-[520px]:max-w-[calc(100vw-1rem)] max-[520px]:justify-start max-[520px]:overflow-x-auto max-[520px]:gap-1">
         {routes.map((r) => {
           const Icon = r.icon;
-          const active =
-            r.href === "/"
-              ? pathname === "/"
-              : pathname === r.href ||
-                (r.href === "/admin" && pathname.startsWith("/admin/"));
+          const active = normalizePath(pathname) === r.href ||
+            (r.href === "/heath" && normalizePath(pathname) === "/health") ||
+            (r.href === "/admin" && pathname.startsWith("/admin/"));
           return (
-            <DockIcon key={r.href}>
+            <DockIcon key={r.href} className="shrink-0">
               <Link
                 href={r.href}
                 aria-label={r.label}

@@ -1,6 +1,13 @@
 import type {NextConfig} from 'next';
+import { existsSync } from 'node:fs';
+
+// The optional design sandboxes are not part of every checkout.
+const dockSandboxes = ['spylt-recreate', 'mono', 'theme', 'admin2', 'admin3']
+  .filter(name => ['page.tsx', 'page.jsx', '(main)/page.tsx', '(external)/page.tsx'].some(file => existsSync(`app/${name}/${file}`)))
+  .map(name => '/' + name);
 
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_DOCK_SANDBOXES: dockSandboxes.join(',') },
   distDir: process.env.YP_NEXT_DIST || '.next',
   reactStrictMode: true,
   typescript: {
