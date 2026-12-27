@@ -37,14 +37,8 @@ export function Navbar({ data, brand }: { data: CmsData['navbar']; brand: CmsDat
                 {l.label}
               </Link>
             ))}
-          <Link className={styles.mobileAdmin} href={data.adminHref || '/admin/'}>
-            {data.adminLabel}
-          </Link>
         </nav>
         <div className={styles.actions}>
-          <Link className={styles.admin} href={data.adminHref || '/admin/'}>
-            {data.adminLabel}
-          </Link>
           <Link className={styles.primary} href={data.openAppHref || '/customer/'}>
             {data.openAppLabel}
             <ArrowUpRight size={17} />

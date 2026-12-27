@@ -5,7 +5,6 @@ import './globals.css';
 import './mobile-app.css';
 import { AppProviders } from '@/components/providers/AppProviders';
 import { cn } from "@/lib/utils";
-import GlobalDock from "@/components/GlobalDock";
 
 const geist = localFont({
   src: './fonts/geist-latin-wght-normal.woff2',
@@ -54,7 +53,7 @@ export const viewport: Viewport = {
 import { clerkConfigured } from '@/lib/rental-access';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const content = <AppProviders>{children}<GlobalDock /></AppProviders>;
+  const content = <AppProviders>{children}</AppProviders>;
   return (
     <html data-scroll-behavior="smooth" lang="en" className={cn(plusJakarta.variable, jetbrainsMono.variable, "font-sans", geist.variable)} suppressHydrationWarning>
       <body className="min-h-screen bg-background text-foreground antialiased" suppressHydrationWarning>

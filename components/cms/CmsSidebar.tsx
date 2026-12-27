@@ -296,8 +296,6 @@ function NavbarEditor() {
         <div className="grid grid-cols-2 gap-2">
           <TextInput label="Open App label" value={navbar.openAppLabel} onChange={(v) => updateSection("navbar", { openAppLabel: v })} />
           <TextInput label="Open App link" value={navbar.openAppHref} onChange={(v) => updateSection("navbar", { openAppHref: v })} />
-          <TextInput label="Admin label" value={navbar.adminLabel} onChange={(v) => updateSection("navbar", { adminLabel: v })} />
-          <TextInput label="Admin link" value={navbar.adminHref} onChange={(v) => updateSection("navbar", { adminHref: v })} />
         </div>
       </EditorGroup>
     </>
