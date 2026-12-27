@@ -117,20 +117,33 @@ const repo = path.resolve(__dirname, '..');
     /* ------------------------------------------------------------------ */
     const pub = await makeContext('public');
     await goto(pub.page, '/');
-    await pub.page.getByRole('banner').getByRole('link', { name: 'YP Auto Rental home', exact: true }).waitFor();
-    const homeSections = await pub.page.locator('.vitalis-scope main > section').allTextContents();
-    assert.equal(homeSections.length, 12);
-    assert.match(homeSections.join(' '), /Skip the counter\. Drive Miami in 60 seconds\./);
-    assert.match(homeSections.join(' '), /YP Auto Rental/);
-    assert.doesNotMatch(homeSections.join(' '), /\bVitalis\b|\bBiomarkers\b|\bLongevity\b|\bHIPAA\b/);
-    await pub.page.getByText('© 2026 YP Auto Rental LLC · Miami, Florida · All rights reserved.').waitFor();
+    // Desktop / serves the rebranded MONO car-rental landing page.
+    const monoHome = pub.page.locator('.mono-home');
+    await monoHome.waitFor();
+    const homeText = await monoHome.innerText();
+    assert.match(await monoHome.locator('h1').innerText(), /YP\s*AUTO/);
+    assert.match(homeText, /Studio-maintained cars, built for Miami roads — book in 60 seconds and drive away\./);
+    assert.match(homeText, /A modern fleet that combines comfort, performance, and transparent weekly pricing/);
+    for (const stat of ['60 sec', '46 MPG', '$0', '24/7']) assert.ok(homeText.includes(stat), stat);
+    assert.match(homeText, /YP Auto Rental/);
+    assert.doesNotMatch(homeText, /\bVitalis\b|\bBiomarkers\b|\bLongevity\b|\bHIPAA\b/);
+    assert.equal(await monoHome.locator('img[src*="/mono/images/"]').count(), 0);
+    assert.ok((await monoHome.locator('img[src^="/images/"]').count()) > 20);
+    const nav = monoHome.locator('.mono-nav');
+    assert.equal(await nav.evaluate((el) => getComputedStyle(el).display), 'flex');
+    for (const label of ['Fleet', 'Gallery', 'Models', 'About']) {
+      await nav.getByRole('link', { name: label, exact: true }).waitFor();
+    }
+    await pub.page.getByText('© 2026 YP Auto Rental LLC · Miami, Florida. All rights reserved.').waitFor();
+    await pub.page.locator('img[alt="Download on the App Store"]').waitFor({ state: 'attached' });
+    await pub.page.locator('img[alt="Get it on Google Play"]').waitFor({ state: 'attached' });
     const dock = pub.page.locator('[data-dev-dock]');
     await dock.getByRole('link', { name: 'Home', exact: true }).waitFor();
     const links = await dock.locator('a').evaluateAll((items) => items.map((a) => a.href));
     await dock.getByRole('link', { name: 'Health (Vitalis)' }).click();
     await pub.page.waitForURL('**/heath/');
     const heathSections = await pub.page.locator('.vitalis-scope main > section').allTextContents();
-    assert.equal(heathSections.length, homeSections.length);
+    assert.equal(heathSections.length, 12);
     assert.match(heathSections.join(' '), /\bVitalis\b/);
     assert.deepEqual(await dock.locator('a').evaluateAll((items) => items.map((a) => a.href)), links);
     await goto(pub.page, '/health/');
@@ -236,7 +249,7 @@ const repo = path.resolve(__dirname, '..');
     assert.equal(cmsSaved.status, 200, JSON.stringify(cmsSaved.body));
     await pub.page.goto(base + '/', { waitUntil: 'domcontentloaded' });
     assert.equal((await workspace(pub.page)).state.data.hero.headline, editedData.hero.headline);
-    assert.deepEqual(await pub.page.locator('.vitalis-scope main > section').allTextContents(), homeSections);
+    assert.equal(await pub.page.locator('.mono-home').innerText(), homeText);
     const cmsRestored = await api(admin.page, 'cms.save', {
       data: originalData,
       publishedAt: originalPublished,
