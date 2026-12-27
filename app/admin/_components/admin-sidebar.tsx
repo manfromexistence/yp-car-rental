@@ -101,18 +101,23 @@ export function AdminSidebar({
             >
               <span
                 aria-hidden="true"
-                className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#0B1F4B] to-[#1D5BFF] pb-0.5 text-[11px] font-extrabold italic tracking-tight text-white"
+                className="hidden size-8 shrink-0 items-center justify-center rounded-lg bg-[#0B1F4B] group-data-[collapsible=icon]:flex"
               >
-                YP
+                <img
+                  src="/images/yp-mark-white.png"
+                  alt=""
+                  width={243}
+                  height={81}
+                  className="h-6 w-auto object-contain"
+                />
               </span>
-              <span className="flex min-w-0 flex-col leading-tight">
-                <span className="truncate text-sm font-semibold tracking-tight">
-                  YP Auto Rental
-                </span>
-                <span className="text-muted-foreground truncate text-[11px] font-medium">
-                  Admin · Miami, FL
-                </span>
-              </span>
+              <img
+                src="/images/yp-logo.png"
+                alt="YP Auto Rental"
+                width={243}
+                height={126}
+                className="h-9 w-auto shrink-0 object-contain group-data-[collapsible=icon]:hidden"
+              />
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
@@ -168,9 +173,15 @@ export function AdminSidebar({
         <div className="mt-1 flex items-center gap-2.5 rounded-lg border border-sidebar-border bg-sidebar-accent/50 p-2.5 group-data-[collapsible=icon]:hidden">
           <span
             aria-hidden="true"
-            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#0B1F4B] text-xs font-bold text-white"
+            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#0B1F4B]"
           >
-            YP
+            <img
+              src="/images/yp-mark-white.png"
+              alt=""
+              width={243}
+              height={81}
+              className="h-5 w-auto object-contain"
+            />
           </span>
           <div className="min-w-0 leading-tight">
             <p className="truncate text-xs font-semibold">YP Operations Admin</p>

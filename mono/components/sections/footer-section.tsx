@@ -35,14 +35,15 @@ export function FooterSection() {
         <div className="flex flex-col gap-12 lg:flex-row lg:justify-between lg:gap-20">
           {/* Brand */}
           <div className="max-w-sm space-y-5">
-            <Link href="/" aria-label={copy.homeLabel} className="inline-flex items-center gap-2.5">
-              <span
-                aria-hidden="true"
-                className="inline-grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-[#0B1F4B] to-[#1D5BFF] text-sm font-extrabold italic tracking-tighter text-white"
-              >
-                YP
-              </span>
-              <span className="text-lg font-semibold tracking-tight text-[#0B1F4B]">{copy.brandName}</span>
+            <Link href="/" aria-label={copy.homeLabel} className="inline-flex items-center transition-opacity hover:opacity-80">
+              <img
+                loading="lazy"
+                src="/images/yp-logo.png"
+                alt={copy.brandName}
+                width={243}
+                height={126}
+                className="h-12 w-auto object-contain"
+              />
             </Link>
             <p className="text-sm leading-relaxed text-[#56637A]">{copy.footerDescription}</p>
             <div className="flex flex-wrap items-center gap-3 pt-2">

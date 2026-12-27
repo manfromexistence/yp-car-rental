@@ -63,9 +63,15 @@ export function AdminHeader() {
           <ThemeSwitcher />
           <span
             aria-hidden="true"
-            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#0B1F4B] text-[11px] font-bold text-white"
+            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#0B1F4B]"
           >
-            YP
+            <img
+              src="/images/yp-mark-white.png"
+              alt=""
+              width={243}
+              height={81}
+              className="h-5 w-auto object-contain"
+            />
           </span>
         </div>
       </div>

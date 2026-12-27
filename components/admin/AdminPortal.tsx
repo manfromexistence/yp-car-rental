@@ -204,8 +204,14 @@ function SidebarBrandHeader() {
   return (
     <SidebarHeader>
       {collapsed ? (
-        <div className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl bg-[#0B1F4B] text-sm font-extrabold italic text-white">
-          YP
+        <div className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl bg-[#0B1F4B]">
+          <img
+            src="/images/yp-mark-white.png"
+            alt="YP Auto Rental"
+            width={243}
+            height={81}
+            className="h-7 w-auto object-contain"
+          />
         </div>
       ) : (
         <div className="flex items-center gap-2">

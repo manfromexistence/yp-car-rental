@@ -129,6 +129,7 @@ const repo = path.resolve(__dirname, '..');
     assert.doesNotMatch(homeText, /\bVitalis\b|\bBiomarkers\b|\bLongevity\b|\bHIPAA\b/);
     assert.equal(await monoHome.locator('img[src*="/mono/images/"]').count(), 0);
     assert.ok((await monoHome.locator('img[src^="/images/"]').count()) > 20);
+    assert.ok((await monoHome.locator('img[src="/images/yp-logo.png"]').count()) >= 1);
     const nav = monoHome.locator('.mono-nav');
     assert.equal(await nav.evaluate((el) => getComputedStyle(el).display), 'flex');
     for (const label of ['Fleet', 'Gallery', 'Models', 'About']) {

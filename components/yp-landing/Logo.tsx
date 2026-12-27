@@ -17,10 +17,7 @@ export function YpBrandLogo({
   className?: string;
   brand?: YpBrandLike;
 }) {
-  const mark = brand?.logoText?.trim() || "YP";
   const name = brand?.name || "YP Auto Rental";
-  const tagline = brand?.tagline || "MIAMI, FLORIDA";
-  const accent = brand?.accentColor || "#1D5BFF";
 
   return (
     <Link
@@ -28,19 +25,13 @@ export function YpBrandLogo({
       aria-label={`${name} home`}
       className={`yp-logo ${light ? "yp-logo--light" : ""} ${className}`.trim()}
     >
-      <span
-        className="yp-logo-mark"
-        aria-hidden="true"
-        style={{
-          background: `linear-gradient(135deg, #0b1f4b 0%, ${accent} 100%)`,
-        }}
-      >
-        {mark}
-      </span>
-      <span className="yp-logo-text">
-        <strong>{name}</strong>
-        <small>{tagline}</small>
-      </span>
+      <img
+        src={light ? "/images/yp-logo-white.png" : "/images/yp-logo.png"}
+        alt={name}
+        width={243}
+        height={126}
+        style={{ height: "36px", width: "auto", objectFit: "contain" }}
+      />
     </Link>
   );
 }

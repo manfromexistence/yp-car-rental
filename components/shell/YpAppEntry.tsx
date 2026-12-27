@@ -73,8 +73,13 @@ export function YpAppEntry({ forcedRole }: { forcedRole?: UserRole }) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#0B1F4B] text-white">
         <div className="text-center">
-          <p className="text-3xl font-extrabold italic tracking-tight">YP</p>
-          <p className="mt-1 text-xs font-bold tracking-[0.18em] text-slate-300">AUTO RENTAL</p>
+          <img
+            src="/images/yp-logo-white.png"
+            alt="YP Auto Rental"
+            width={243}
+            height={126}
+            className="mx-auto h-24 w-auto object-contain"
+          />
         </div>
       </div>
     );

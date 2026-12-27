@@ -37,12 +37,16 @@ export function Header() {
         {/* Brand */}
         <Link
           href="#hero"
-          className="flex items-center gap-2 whitespace-nowrap text-lg font-medium tracking-tight transition-colors duration-300 text-foreground"
+          aria-label="YP Auto Rental home"
+          className="flex items-center whitespace-nowrap transition-opacity duration-300 hover:opacity-80"
         >
-          <span className="inline-grid h-7 w-7 place-items-center rounded-md bg-[#0B1F4B] text-xs font-extrabold italic tracking-tighter text-white">
-            YP
-          </span>
-          <span>YP Auto Rental</span>
+          <img
+            src="/images/yp-logo.png"
+            alt="YP Auto Rental"
+            width={243}
+            height={126}
+            className="h-10 w-auto object-contain"
+          />
         </Link>
 
         {/* Desktop Navigation */}
