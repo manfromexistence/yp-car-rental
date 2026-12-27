@@ -1,0 +1,110 @@
+.header {
+  position: relative;
+  z-index: 30;
+  background: white;
+  color: #0b2149;
+  container-type: inline-size;
+}
+.row,
+.links,
+.actions,
+.actions a.primary {
+  display: flex;
+  align-items: center;
+}
+.row {
+  width: min(1200px, 90%);
+  min-height: 82px;
+  margin: auto;
+  justify-content: space-between;
+  gap: 24px;
+  white-space: nowrap;
+}
+.links,
+.actions {
+  gap: clamp(20px, 2.5vw, 40px);
+}
+.links a,
+.actions a {
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 15px;
+  color: #203558;
+  text-decoration: none;
+}
+.links a:hover,
+.actions a:hover {
+  color: #154ada;
+}
+.actions a.primary {
+  background: #164fe5;
+  color: white;
+  gap: 10px;
+  padding: 13px 21px;
+  border-radius: 12px;
+  line-height: 20px;
+}
+.actions a.primary:hover {
+  background: #103db6;
+}
+.actions button,
+.mobileAdmin {
+  display: none;
+}
+@container (max-width:1050px) {
+  .row {
+    min-height: 72px;
+    gap: 10px;
+  }
+  .actions {
+    gap: 12px;
+  }
+  .actions button {
+    display: grid;
+    place-items: center;
+    color: #0b2149;
+    cursor: pointer;
+    width: 40px;
+    height: 44px;
+  }
+  .admin,
+  .links {
+    display: none;
+  }
+  .mobileAdmin {
+    display: block;
+  }
+  .links[data-open='true'] {
+    display: grid;
+    position: absolute;
+    inset: 100% 0 auto;
+    background: white;
+    gap: 0;
+    padding: 0 5% 16px;
+    box-shadow: 0 14px 24px #061d4233;
+  }
+  .links a {
+    padding: 15px 0;
+    border-top: 1px solid #dce4ee;
+  }
+}
+@container (max-width:480px) {
+  .actions {
+    gap: 4px;
+  }
+  .actions a.primary {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .actions svg:not(button svg) {
+    display: none;
+  }
+  .row {
+    width: 94%;
+  }
+}
+@container (max-width:350px) {
+  .row :global(.yp-logo-text) {
+    display: none;
+  }
+}

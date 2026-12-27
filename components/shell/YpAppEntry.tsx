@@ -5,11 +5,10 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useAppStore } from '@/store/useAppStore';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { MobileFrameShell } from '@/components/shell/MobileFrameShell';
-import { OnboardingFlow } from '@/components/onboarding/OnboardingFlow';
 import { CustomerPortal } from '@/components/customer/CustomerPortal';
 import { StaffPortal } from '@/components/staff/StaffPortal';
 import { AdminPortal } from '@/components/admin/AdminPortal';
-import { MarketingHome } from '@/components/website/MarketingHome';
+import { YpLanding } from '@/components/yp-landing/YpLanding';
 import type { UserRole, ViewMode } from '@/lib/types';
 
 const emptySubscribe = () => () => {};
@@ -22,9 +21,11 @@ export function YpAppEntry({ forcedRole }: { forcedRole?: UserRole }) {
   const mounted = useSyncExternalStore(
     emptySubscribe,
     () => true,
-    () => false
+    () => false,
   );
   const isMobile = useIsMobile();
+  const isTauri =
+    mounted && typeof window !== 'undefined' && ('__TAURI_INTERNALS__' in window || '__TAURI__' in window);
 
   const queryInfo = useSyncExternalStore(
     emptySubscribe,
@@ -32,12 +33,10 @@ export function YpAppEntry({ forcedRole }: { forcedRole?: UserRole }) {
       if (typeof window === 'undefined') return '';
       return window.location.search;
     },
-    () => ''
+    () => '',
   );
 
   const hasCompletedOnboarding = useAppStore((s) => s.hasCompletedOnboarding);
-  const onboardingStep = useAppStore((s) => s.onboardingStep);
-  const activeRole = useAppStore((s) => s.activeRole);
   const setActiveRole = useAppStore((s) => s.setActiveRole);
   const setViewMode = useAppStore((s) => s.setViewMode);
   const completeOnboarding = useAppStore((s) => s.completeOnboarding);
@@ -52,7 +51,7 @@ export function YpAppEntry({ forcedRole }: { forcedRole?: UserRole }) {
 
     const params = new URLSearchParams(window.location.search);
     const autostart = params.get('autostart') === '1';
-    const roleParam = params.get('role');
+    const roleParam = forcedRole ?? 'customer';
     const viewParam = params.get('view') as ViewMode | null;
 
     if (viewParam === 'desktop' || viewParam === 'frame') {
@@ -75,9 +74,7 @@ export function YpAppEntry({ forcedRole }: { forcedRole?: UserRole }) {
       <div className="flex min-h-screen items-center justify-center bg-[#0B1F4B] text-white">
         <div className="text-center">
           <p className="text-3xl font-extrabold italic tracking-tight">YP</p>
-          <p className="mt-1 text-xs font-bold tracking-[0.18em] text-slate-300">
-            AUTO RENTAL
-          </p>
+          <p className="mt-1 text-xs font-bold tracking-[0.18em] text-slate-300">AUTO RENTAL</p>
         </div>
       </div>
     );
@@ -87,9 +84,9 @@ export function YpAppEntry({ forcedRole }: { forcedRole?: UserRole }) {
   const forceFrame = params.get('view') === 'frame';
   const wantsAppMode = params.get('autostart') === '1' || params.has('role') || forceFrame;
 
-  // 1. Desktop Root (/) → Full Luxury Multi-Page Car Rental Marketing Website
-  if (!forcedRole && !isMobile && !wantsAppMode) {
-    return <MarketingHome />;
+  // 1. Public web landing page at every width. Native and explicit app links retain the portal shell.
+  if (!forcedRole && !isTauri && !wantsAppMode) {
+    return <YpLanding />;
   }
 
   // 2. Desktop /admin & /staff → Full-width Executive Dashboards (unless ?view=frame)
@@ -102,11 +99,9 @@ export function YpAppEntry({ forcedRole }: { forcedRole?: UserRole }) {
 
   // 3. Mobile (<768px) or explicit Phone Frame preview (/customer, ?view=frame)
   const showOnboarding = !forcedRole && !hasCompletedOnboarding;
-  // Let user switch freely between Customer / Staff / Admin once mounted
-  const currentRole = activeRole;
-
+  const currentRole = forcedRole ?? 'customer';
   return (
-    <MobileFrameShell forceFullBleedDark={showOnboarding && onboardingStep === 'splash'}>
+    <MobileFrameShell onRoleChange={(role) => window.location.assign('/' + role + '/')}>
       <AnimatePresence mode="wait" initial={false}>
         {showOnboarding ? (
           <motion.div
@@ -117,7 +112,21 @@ export function YpAppEntry({ forcedRole }: { forcedRole?: UserRole }) {
             transition={{ duration: 0.2 }}
             className="flex flex-1 flex-col overflow-hidden"
           >
-            <OnboardingFlow />
+            {
+              <div className="m-auto flex w-full max-w-sm flex-col gap-4 p-6 text-center">
+                <h1 className="text-2xl font-bold">YP Auto Rental</h1>
+                <a
+                  className="rounded-full bg-blue-600 p-3 font-semibold text-white"
+                  href="/sign-in/?redirect_url=/customer/"
+                >
+                  Sign in
+                </a>
+                <a href="/sign-up/?redirect_url=/customer/">Create account</a>
+                <a href="/fleet/">Browse as guest</a>
+                <a href="/staff/">Staff portal</a>
+                <a href="/admin/">Admin portal</a>
+              </div>
+            }
           </motion.div>
         ) : currentRole === 'staff' ? (
           <motion.div
@@ -157,4 +166,3 @@ export function YpAppEntry({ forcedRole }: { forcedRole?: UserRole }) {
     </MobileFrameShell>
   );
 }
-

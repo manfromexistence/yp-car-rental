@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
+import { useCmsStore } from '@/store/cms-store';
 import { useAppStore } from '@/store/useAppStore';
 import { SiteNavbar } from './SiteNavbar';
 import { SiteFooter } from './SiteFooter';
@@ -17,7 +18,8 @@ export function VehicleDetailPage({ vehicleId }: { vehicleId: string }) {
   const completeOnboarding = useAppStore((s) => s.completeOnboarding);
   const [bookingMode, setBookingMode] = useState(false);
 
-  const vehicle = vehicles.find((v) => v.id === vehicleId) ?? vehicles[0];
+  const hidden=useCmsStore(s=>s.data.fleet.vehicles.some(v=>v.id===vehicleId&&v.visible===false));
+  const vehicle = hidden?undefined:vehicles.find((v) => v.id === vehicleId);
 
   return (
     <div className="min-h-screen bg-[#F5F7FB]">

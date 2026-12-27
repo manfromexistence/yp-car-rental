@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'motion/react';
 import { CheckCircle2, Info, AlertCircle, X } from 'lucide-react';
 import { useAppStore } from '@/store/useAppStore';
+import { startSync } from '@/store/sync';
 
 interface AuthContextValue {
   clerkConfigured: boolean;
@@ -52,9 +53,7 @@ function ToastHost() {
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold leading-snug">{activeToast.title}</p>
               {activeToast.description && (
-                <p className="mt-0.5 text-xs text-slate-300 leading-snug">
-                  {activeToast.description}
-                </p>
+                <p className="mt-0.5 text-xs text-slate-300 leading-snug">{activeToast.description}</p>
               )}
             </div>
             <button
@@ -73,6 +72,10 @@ function ToastHost() {
 }
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
+  React.useEffect(() => {
+    const stop = startSync();
+    return stop;
+  }, []);
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -82,7 +85,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
             refetchOnWindowFocus: false,
           },
         },
-      })
+      }),
   );
 
   const authValue = useMemo<AuthContextValue>(() => {

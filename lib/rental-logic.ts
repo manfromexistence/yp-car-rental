@@ -1,10 +1,5 @@
-import type {
-  AddOnOption,
-  Booking,
-  InspectionRecord,
-  Vehicle,
-  VehicleCategory,
-} from './types';
+import { minutes } from './time';
+import type { AddOnOption, Booking, InspectionRecord, Vehicle, VehicleCategory } from './types';
 
 export const DEFAULT_TAX_RATE = 0.15;
 
@@ -21,7 +16,7 @@ export function roundCurrency(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 
-export function calculateDaysBetween(pickupDate: string, returnDate: string, minDays = 7): number {
+export function calculateDaysBetween(pickupDate: string, returnDate: string, minDays = 1): number {
   const start = new Date(`${pickupDate}T10:00:00`);
   const end = new Date(`${returnDate}T10:00:00`);
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
@@ -37,11 +32,12 @@ export function calculateRentalPrice(
   days: number,
   selectedAddOnIds: string[],
   allAddOns: AddOnOption[],
-  taxRate = DEFAULT_TAX_RATE
+  taxRate = DEFAULT_TAX_RATE,
+  dailyPrice = roundCurrency(weeklyPrice / 7),
 ): PriceBreakdown {
-  const billedDays = Math.max(7, days);
+  const billedDays = Math.max(1, Math.ceil(days));
   const weeks = billedDays / 7;
-  const baseAmount = roundCurrency(weeklyPrice * weeks);
+  const baseAmount = roundCurrency(billedDays < 7 ? dailyPrice * billedDays : weeklyPrice * weeks);
   const addOnsAmount = roundCurrency(
     selectedAddOnIds.reduce((sum, id) => {
       const option = allAddOns.find((item) => item.id === id);
@@ -49,8 +45,8 @@ export function calculateRentalPrice(
       if (typeof option.priceFlat === 'number') {
         return sum + option.priceFlat;
       }
-      return sum + option.pricePerWeek * weeks;
-    }, 0)
+      return sum + option.pricePerWeek * Math.max(1, weeks);
+    }, 0),
   );
   const subtotal = roundCurrency(baseAmount + addOnsAmount);
   const taxAmount = roundCurrency(subtotal * taxRate);
@@ -76,10 +72,7 @@ export interface VehicleFilterParams {
   onlyAvailable?: boolean;
 }
 
-export function filterAndSortVehicles(
-  vehicles: Vehicle[],
-  params: VehicleFilterParams
-): Vehicle[] {
+export function filterAndSortVehicles(vehicles: Vehicle[], params: VehicleFilterParams): Vehicle[] {
   const query = (params.searchQuery ?? '').trim().toLowerCase();
 
   const filtered = vehicles.filter((vehicle) => {
@@ -91,11 +84,16 @@ export function filterAndSortVehicles(
     if (typeof params.minSeats === 'number' && vehicle.seats < params.minSeats) {
       return false;
     }
-    if (params.transmission && params.transmission !== 'All' && vehicle.transmission !== params.transmission) {
+    if (
+      params.transmission &&
+      params.transmission !== 'All' &&
+      vehicle.transmission !== params.transmission
+    ) {
       return false;
     }
     if (query) {
-      const haystack = `${vehicle.name} ${vehicle.subtitle} ${vehicle.category} ${vehicle.location}`.toLowerCase();
+      const haystack =
+        `${vehicle.name} ${vehicle.subtitle} ${vehicle.category} ${vehicle.location}`.toLowerCase();
       if (!haystack.includes(query)) return false;
     }
     return true;
@@ -128,54 +126,50 @@ export interface AdminKpis {
   availableVehicles: number;
 }
 
-const STAFF_BASE_PICKUPS = 7;
-const STAFF_BASE_RETURNS = 6;
-const STAFF_BASE_PENDING = 2;
-const STAFF_BASE_ACTIVE = 11;
-
-const ADMIN_BASE_REVENUE = 24503.87; // + initial $356.13 (#YP-4278) = $24,860.00
-const ADMIN_BASE_BOOKINGS = 131; // + initial booking #YP-4278 = 132
-const ADMIN_BASE_ACTIVE = 37; // + initial active booking = 38
-const ADMIN_BASE_FLEET_AVAILABLE = 17; // + 7 available seeded cars = 24
-
-export function computeStaffKpis(
-  bookings: Booking[],
-  inspections: InspectionRecord[]
-): StaffKpis {
-  const nonCancelled = bookings.filter((b) => b.status !== 'Cancelled');
-  const pendingInspections = nonCancelled.filter((b) => b.inspectionStatus === 'Pending').length;
-  const activeCount = nonCancelled.filter(
-    (b) => b.status === 'Confirmed' || b.status === 'Active'
-  ).length;
-  const completedToday = inspections.length;
-
+export function computeStaffKpis(bookings: Booking[], inspections: InspectionRecord[]): StaffKpis {
+  const upcoming = bookings.filter((b) => b.status === 'Confirmed');
+  const active = bookings.filter((b) => b.status === 'Active');
   return {
-    pickups: STAFF_BASE_PICKUPS + nonCancelled.filter((b) => b.status === 'Confirmed' || b.status === 'Active').length,
-    returns: STAFF_BASE_RETURNS + bookings.filter((b) => b.status === 'Completed').length,
-    pending: Math.max(0, STAFF_BASE_PENDING + pendingInspections),
-    activeRentals: Math.max(0, STAFF_BASE_ACTIVE + activeCount - Math.floor(completedToday / 10)),
+    pickups: upcoming.length,
+    returns: active.length,
+    pending: [...upcoming, ...active].filter(
+      (b) =>
+        !inspections.some(
+          (i) => i.bookingId === b.id && i.stage === (b.status === 'Active' ? 'Return' : 'Pickup'),
+        ),
+    ).length,
+    activeRentals: active.length,
   };
 }
 
+function ledgerEvents(bookings: Booking[]) {
+  return bookings.flatMap((b) =>
+    (b.payments ?? [])
+      .filter((e) => e.kind === 'Payment' || e.kind === 'Refund')
+      .map((e) => ({ at: Date.parse(e.at), amount: e.kind === 'Refund' ? -e.amount : e.amount })),
+  );
+}
 export function computeAdminKpis(bookings: Booking[], vehicles: Vehicle[]): AdminKpis {
-  const revenueBookings = bookings.filter((b) => b.status !== 'Cancelled');
-  const addedRevenue = revenueBookings.reduce((sum, b) => sum + b.totalAmount, 0);
-  const totalRevenue = roundCurrency(ADMIN_BASE_REVENUE + addedRevenue);
-  const totalBookings = ADMIN_BASE_BOOKINGS + revenueBookings.length;
-  const activeRentals =
-    ADMIN_BASE_ACTIVE +
-    revenueBookings.filter((b) => b.status === 'Confirmed' || b.status === 'Active').length;
-  const availableVehicles =
-    ADMIN_BASE_FLEET_AVAILABLE + vehicles.filter((v) => v.status === 'Available').length;
-
-  const extraCount = Math.max(0, revenueBookings.length - 1);
+  const reservations = bookings.filter((b) => !['Cancelled', 'Failed'].includes(b.status));
+  const active = reservations.filter((b) => b.status === 'Active');
+  const payments = ledgerEvents(bookings);
+  const now = Date.now(),
+    period = 30 * 86400000;
+  function growth(events: { at: number; amount: number }[]) {
+    const total = (end: number) =>
+      events.reduce((sum, e) => sum + (e.at > end - period && e.at <= end ? e.amount : 0), 0);
+    const previous = total(now - period);
+    return previous > 0 ? Math.round((100 * (total(now) - previous)) / previous) : 0;
+  }
   return {
-    totalRevenue,
-    revenueGrowthPercent: 12 + Math.min(18, Math.round(extraCount * 1.5)),
-    totalBookings,
-    bookingGrowthPercent: 8 + Math.min(14, extraCount),
-    activeRentals,
-    availableVehicles,
+    totalRevenue: roundCurrency(payments.reduce((sum, e) => sum + e.amount, 0)),
+    revenueGrowthPercent: growth(payments),
+    totalBookings: reservations.length,
+    bookingGrowthPercent: growth(reservations.map((b) => ({ at: Date.parse(b.createdAt), amount: 1 }))),
+    activeRentals: active.length,
+    availableVehicles: vehicles.filter(
+      (v) => v.status === 'Available' && !active.some((b) => b.vehicleId === v.id),
+    ).length,
   };
 }
 
@@ -190,66 +184,46 @@ export function generateBookingId(existingBookings: Booking[]): string {
 export type ChartTimeRange = '7D' | '30D' | '90D';
 
 export function buildBookingTrendSeries(
-  bookings: Booking[]
+  bookings: Booking[],
 ): Array<{ label: string; bookings: number; revenue: number }> {
   return buildAdminTimeSeries(bookings, '30D');
 }
 
 export function buildAdminTimeSeries(
   bookings: Booking[],
-  range: ChartTimeRange = '30D'
+  range: ChartTimeRange = '30D',
 ): Array<{ label: string; bookings: number; revenue: number }> {
-  const nonCancelled = bookings.filter((b) => b.status !== 'Cancelled');
-  const extraCount = Math.max(0, nonCancelled.length - 1);
-  const extraRev = Math.max(
-    0,
-    nonCancelled.reduce((sum, b) => sum + b.totalAmount, 0) - 356.13
-  );
-
-  if (range === '7D') {
-    return [
-      { label: 'Dec 19', bookings: 4, revenue: 1320 },
-      { label: 'Dec 20', bookings: 6, revenue: 1890 },
-      { label: 'Dec 21', bookings: 5, revenue: 1640 },
-      { label: 'Dec 22', bookings: 8, revenue: 2490 },
-      { label: 'Dec 23', bookings: 7, revenue: 2210 },
-      { label: 'Dec 24', bookings: 9, revenue: 2940 },
-      {
-        label: 'Dec 25',
-        bookings: 11 + extraCount,
-        revenue: Math.round(3580 + extraRev),
-      },
-    ];
-  }
-
-  if (range === '90D') {
-    return [
-      { label: 'Oct W1', bookings: 24, revenue: 7420 },
-      { label: 'Oct W3', bookings: 29, revenue: 9120 },
-      { label: 'Nov W1', bookings: 33, revenue: 10340 },
-      { label: 'Nov W3', bookings: 38, revenue: 11890 },
-      { label: 'Dec W1', bookings: 41, revenue: 12950 },
-      { label: 'Dec W2', bookings: 46, revenue: 14560 },
-      {
-        label: 'Dec W4',
-        bookings: 54 + extraCount,
-        revenue: Math.round(17240 + extraRev),
-      },
-    ];
-  }
-
-  return [
-    { label: 'Dec 1', bookings: 11, revenue: 3620 },
-    { label: 'Dec 5', bookings: 16, revenue: 4980 },
-    { label: 'Dec 8', bookings: 14, revenue: 4410 },
-    { label: 'Dec 12', bookings: 21, revenue: 6520 },
-    { label: 'Dec 15', bookings: 19, revenue: 6180 },
-    { label: 'Dec 19', bookings: 27, revenue: 8420 },
-    {
-      label: 'Dec 22',
-      bookings: 34 + extraCount,
-      revenue: Math.round(10860 + extraRev),
-    },
-  ];
+  const days = parseInt(range, 10);
+  const now = new Date();
+  const end = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+  const payments = ledgerEvents(bookings);
+  const reservations = bookings.filter((b) => !['Cancelled', 'Failed'].includes(b.status));
+  const format = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  return Array.from({ length: days }, (_, i) => {
+    const start = end - (days - i) * 86400000;
+    const included = (ts: number) => ts >= start && ts < start + 86400000;
+    return {
+      label: format.format(start),
+      bookings: reservations.filter((b) => included(Date.parse(b.createdAt))).length,
+      revenue: roundCurrency(payments.reduce((sum, e) => sum + (included(e.at) ? e.amount : 0), 0)),
+    };
+  });
 }
 
+export function hasReservation(
+  bookings: Booking[],
+  vehicleId: string,
+  from: string,
+  to: string,
+  start = '10:00 AM',
+  end = '10:00 AM',
+) {
+  const stamp = (day: string, time: string) => Date.parse(day + 'T00:00:00Z') + minutes(time) * 60000;
+  return bookings.some(
+    (b) =>
+      b.vehicleId === vehicleId &&
+      !['Cancelled', 'Completed', 'Failed'].includes(b.status) &&
+      stamp(b.pickupDate, b.pickupTime) < stamp(to, end) &&
+      stamp(from, start) < stamp(b.returnDate, b.returnTime),
+  );
+}

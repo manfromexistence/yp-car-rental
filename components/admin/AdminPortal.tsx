@@ -188,6 +188,10 @@ const FLAT_MENU_ITEMS = NAV_GROUPS.flatMap((g) => g.items).filter(
 );
 
 const STATUS_STYLE: Record<BookingStatus, string> = {
+  'Pending Payment': 'bg-amber-50 text-amber-800 border-amber-200',
+  'On Hold': 'bg-slate-50 text-slate-700 border-slate-200',
+  'Waiting Confirmation': 'bg-sky-50 text-sky-800 border-sky-200',
+  Failed: 'bg-red-50 text-red-700 border-red-200',
   Pending: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]',
   Confirmed: 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]',
   Active: 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]',
@@ -483,7 +487,7 @@ export function AdminPortal({ forceDesktopShell = false }: { forceDesktopShell?:
                       />
                     </div>
                     <p className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#10B981] tabular-nums">
-                      <TrendingUp className="h-3.5 w-3.5" />+{kpis.revenueGrowthPercent}% vs prior period
+                      <TrendingUp className="h-3.5 w-3.5" />{kpis.revenueGrowthPercent}% vs prior period
                     </p>
                   </Card>
 
@@ -502,7 +506,7 @@ export function AdminPortal({ forceDesktopShell = false }: { forceDesktopShell?:
                       />
                     </div>
                     <p className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#1D5BFF] tabular-nums">
-                      <TrendingUp className="h-3.5 w-3.5" />+{kpis.bookingGrowthPercent}% booking growth
+                      <TrendingUp className="h-3.5 w-3.5" />{kpis.bookingGrowthPercent}% booking growth
                     </p>
                   </Card>
 
@@ -1555,7 +1559,7 @@ export function AdminPortal({ forceDesktopShell = false }: { forceDesktopShell?:
                   {formatCurrency(kpis.totalRevenue, false)}
                 </p>
                 <p className="mt-1 inline-flex items-center gap-0.5 text-[11px] font-bold text-[#10B981] tabular-nums">
-                  <TrendingUp className="h-3 w-3" />+{kpis.revenueGrowthPercent}%
+                  <TrendingUp className="h-3 w-3" />{kpis.revenueGrowthPercent}%
                 </p>
               </Card>
 
@@ -1565,7 +1569,7 @@ export function AdminPortal({ forceDesktopShell = false }: { forceDesktopShell?:
                   {kpis.totalBookings}
                 </p>
                 <p className="mt-1 inline-flex items-center gap-0.5 text-[11px] font-bold text-[#10B981] tabular-nums">
-                  <TrendingUp className="h-3 w-3" />+{kpis.bookingGrowthPercent}%
+                  <TrendingUp className="h-3 w-3" />{kpis.bookingGrowthPercent}%
                 </p>
               </Card>
 

@@ -64,7 +64,7 @@ export function Sidebar({
     <aside
       data-collapsed={collapsed ? 'true' : 'false'}
       className={cn(
-        'sticky top-0 z-30 hidden h-screen shrink-0 flex-col border-r border-[#E6ECF5] bg-white transition-[width] duration-200 ease-out md:flex',
+        'sticky top-0 z-30 flex max-md:hidden h-screen shrink-0 flex-col border-r border-[#E6ECF5] bg-white transition-[width] duration-200 ease-out',
         collapsed ? 'w-[68px]' : 'w-[248px]',
         className
       )}

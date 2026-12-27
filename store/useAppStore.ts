@@ -1,7 +1,8 @@
 'use client';
 
 import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
+import { emitAction } from './action-bus';
+
 import type {
   AppSettings,
   Booking,
@@ -18,17 +19,7 @@ import type {
   Vehicle,
   ViewMode,
 } from '@/lib/types';
-import {
-  SEED_BOOKINGS,
-  SEED_CHAT,
-  SEED_CUSTOMERS,
-  SEED_NOTIFICATIONS,
-  SEED_PROFILE,
-  SEED_SETTINGS,
-  SEED_STAFF,
-  SEED_VEHICLES,
-} from '@/lib/mock-data';
-import { generateBookingId } from '@/lib/rental-logic';
+import { SEED_PROFILE, SEED_SETTINGS, SEED_VEHICLES } from '@/lib/mock-data';
 
 export interface ToastMessage {
   id: string;
@@ -73,13 +64,10 @@ interface AppState {
   updateProfile: (patch: Partial<UserProfile>) => void;
   updateSearchCriteria: (patch: Partial<SearchCriteria>) => void;
   toggleFavorite: (vehicleId: string) => void;
-  addBooking: (payload: Omit<Booking, 'id' | 'createdAt'>) => Booking;
   updateBookingStatus: (bookingId: string, status: BookingStatus) => void;
   assignStaffToBooking: (bookingId: string, staffName: string) => void;
   signBookingContract: (bookingId: string, signatureDataUrl: string) => void;
-  completeInspection: (
-    payload: Omit<InspectionRecord, 'id' | 'completedAt'>
-  ) => InspectionRecord;
+  completeInspection: (payload: Omit<InspectionRecord, 'id' | 'completedAt'>) => InspectionRecord;
   saveVehicle: (vehicle: Vehicle) => void;
   deleteVehicle: (vehicleId: string) => void;
   sendChatMessage: (text: string) => void;
@@ -101,284 +89,252 @@ const DEFAULT_SEARCH: SearchCriteria = {
 
 let toastTimer: ReturnType<typeof setTimeout> | null = null;
 
-export const useAppStore = create<AppState>()(
-  persist(
-    (set, get) => ({
+export const useAppStore = create<AppState>()((set, get) => ({
+  hasCompletedOnboarding: false,
+  onboardingStep: 'splash',
+  activeRole: 'customer',
+  viewMode: 'frame',
+  authMode: 'signup',
+  isAuthenticated: false,
+
+  profile: {
+    ...SEED_PROFILE,
+    fullName: '',
+    email: '',
+    phone: '',
+    dob: '',
+    emailVerified: false,
+    avatarInitials: '',
+  },
+  searchCriteria: DEFAULT_SEARCH,
+  vehicles: SEED_VEHICLES,
+  favorites: [],
+  bookings: [],
+  inspections: [],
+  customers: [],
+  staffMembers: [],
+  chatMessages: [],
+  notifications: [],
+  settings: SEED_SETTINGS,
+
+  activeToast: null,
+
+  setOnboardingStep: (step) => set({ onboardingStep: step }),
+  setAuthMode: (mode) => set({ authMode: mode }),
+
+  completeOnboarding: (role) =>
+    set((state) => ({
+      hasCompletedOnboarding: true,
+      isAuthenticated: true,
+      activeRole: role ?? state.activeRole,
+    })),
+
+  resetOnboarding: () =>
+    set({
       hasCompletedOnboarding: false,
-      onboardingStep: 'splash',
-      activeRole: 'customer',
-      viewMode: 'frame',
-      authMode: 'signup',
-      isAuthenticated: false,
+      onboardingStep: 'welcome',
+    }),
 
-      profile: SEED_PROFILE,
-      searchCriteria: DEFAULT_SEARCH,
-      vehicles: SEED_VEHICLES,
-      favorites: ['veh-altima'],
-      bookings: SEED_BOOKINGS,
-      inspections: [],
-      customers: SEED_CUSTOMERS,
-      staffMembers: SEED_STAFF,
-      chatMessages: SEED_CHAT,
-      notifications: SEED_NOTIFICATIONS,
-      settings: SEED_SETTINGS,
+  setActiveRole: (role) => set({ activeRole: role }),
+  setViewMode: (mode) => set({ viewMode: mode }),
+  setAuthenticated: (value) => set({ isAuthenticated: value }),
 
-      activeToast: null,
+  updateProfile: (patch) => {
+    set((state) => {
+      const nextName = patch.fullName ?? state.profile.fullName;
+      const initials = nextName
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((p) => p[0]?.toUpperCase() ?? '')
+        .join('');
+      return {
+        profile: {
+          ...state.profile,
+          ...patch,
+          avatarInitials: initials || state.profile.avatarInitials,
+        },
+      };
+    });
+    emitAction({
+      action: 'account.update',
+      payload: { profile: patch },
+      silent: true,
+    });
+  },
 
-      setOnboardingStep: (step) => set({ onboardingStep: step }),
-      setAuthMode: (mode) => set({ authMode: mode }),
+  updateSearchCriteria: (patch) =>
+    set((state) => ({
+      searchCriteria: { ...state.searchCriteria, ...patch },
+    })),
 
-      completeOnboarding: (role) =>
-        set((state) => ({
-          hasCompletedOnboarding: true,
-          isAuthenticated: true,
-          activeRole: role ?? state.activeRole,
-        })),
+  toggleFavorite: (vehicleId) => {
+    const state = get();
+    const exists = state.favorites.includes(vehicleId);
+    const favorites = exists
+      ? state.favorites.filter((id) => id !== vehicleId)
+      : [...state.favorites, vehicleId];
+    set({ favorites });
+    emitAction({
+      action: 'account.update',
+      payload: { favorites },
+      silent: true,
+    });
+  },
 
-      resetOnboarding: () =>
-        set({
-          hasCompletedOnboarding: false,
-          onboardingStep: 'welcome',
-        }),
+  updateBookingStatus: (bookingId, status) => {
+    set((state) => ({
+      bookings: state.bookings.map((b) => (b.id === bookingId ? { ...b, status } : b)),
+    }));
+    emitAction({ action: 'booking.status', payload: { bookingId, status } });
+  },
 
-      setActiveRole: (role) => set({ activeRole: role }),
-      setViewMode: (mode) => set({ viewMode: mode }),
-      setAuthenticated: (value) => set({ isAuthenticated: value }),
+  assignStaffToBooking: (bookingId, staffName) => {
+    set((state) => ({
+      bookings: state.bookings.map((b) => (b.id === bookingId ? { ...b, assignedStaff: staffName } : b)),
+    }));
+    emitAction({
+      action: 'booking.assign',
+      payload: { bookingId, staffName },
+    });
+  },
 
-      updateProfile: (patch) =>
-        set((state) => {
-          const nextName = patch.fullName ?? state.profile.fullName;
-          const initials = nextName
-            .split(' ')
-            .filter(Boolean)
-            .slice(0, 2)
-            .map((p) => p[0]?.toUpperCase() ?? '')
-            .join('');
-          return {
-            profile: {
-              ...state.profile,
-              ...patch,
-              avatarInitials: initials || state.profile.avatarInitials,
-            },
-          };
-        }),
+  signBookingContract: (bookingId, signatureDataUrl) => {
+    set((state) => ({
+      bookings: state.bookings.map((b) =>
+        b.id === bookingId
+          ? {
+              ...b,
+              contractSigned: true,
+              contractSignatureDataUrl: signatureDataUrl,
+            }
+          : b,
+      ),
+    }));
+    emitAction({
+      action: 'booking.sign',
+      payload: { bookingId, signatureDataUrl },
+    });
+  },
 
-      updateSearchCriteria: (patch) =>
-        set((state) => ({
-          searchCriteria: { ...state.searchCriteria, ...patch },
-        })),
+  completeInspection: (payload) => {
+    const state = get();
+    const record: InspectionRecord = {
+      ...payload,
+      id: `ins-${Date.now()}`,
+      completedAt: new Date().toISOString(),
+    };
 
-      toggleFavorite: (vehicleId) =>
-        set((state) => {
-          const exists = state.favorites.includes(vehicleId);
-          return {
-            favorites: exists
-              ? state.favorites.filter((id) => id !== vehicleId)
-              : [...state.favorites, vehicleId],
-          };
-        }),
-
-      addBooking: (payload) => {
-        const state = get();
-        const id = generateBookingId(state.bookings);
-        const newBooking: Booking = {
-          ...payload,
-          id,
-          createdAt: new Date().toISOString(),
-        };
-
-        const newNotification: NotificationItem = {
-          id: `ntf-${Date.now()}`,
-          title: `New Booking ${id}`,
-          detail: `${payload.vehicleName} reserved by ${payload.customerName} ($${payload.totalAmount.toFixed(2)}).`,
+    set({
+      inspections: [record, ...state.inspections],
+      bookings: state.bookings.map((b) =>
+        b.id === payload.bookingId
+          ? {
+              ...b,
+              inspectionStatus: 'Completed',
+              inspectionCondition: payload.condition,
+              status:
+                payload.stage === 'Return' ? 'Completed' : b.status === 'Confirmed' ? 'Active' : b.status,
+            }
+          : b,
+      ),
+      vehicles: state.vehicles.map((v) =>
+        v.id === payload.vehicleId
+          ? {
+              ...v,
+              mileage: Math.max(v.mileage, payload.mileage),
+              status: payload.condition === 'Damage' ? 'Maintenance' : v.status,
+            }
+          : v,
+      ),
+      notifications: [
+        {
+          id: `ntf-ins-${Date.now()}`,
+          title: `Inspection Completed · ${payload.bookingId}`,
+          detail: `Condition: ${payload.condition} · ${payload.mileage.toLocaleString()} mi · Fuel ${payload.fuelLevel}%.`,
           timestamp: 'Just now',
           read: false,
           role: 'all',
-        };
+        },
+        ...state.notifications,
+      ],
+    });
 
-        set({
-          bookings: [newBooking, ...state.bookings],
-          notifications: [newNotification, ...state.notifications],
-        });
+    get().showToast({
+      title: 'Inspection saved',
+      description: `${payload.bookingId} updated to ${payload.condition}.`,
+      variant: 'success',
+    });
 
-        get().showToast({
-          title: `Booking ${id} confirmed`,
-          description: `${payload.vehicleName} synced across Staff & Admin portals.`,
-          variant: 'success',
-        });
+    emitAction({
+      action: 'inspection.create',
+      payload: { ...payload },
+    });
 
-        return newBooking;
-      },
+    return record;
+  },
 
-      updateBookingStatus: (bookingId, status) =>
-        set((state) => ({
-          bookings: state.bookings.map((b) =>
-            b.id === bookingId ? { ...b, status } : b
-          ),
-        })),
+  saveVehicle: (vehicle) => {
+    set((state) => {
+      const exists = state.vehicles.some((v) => v.id === vehicle.id);
+      const vehicles = exists
+        ? state.vehicles.map((v) => (v.id === vehicle.id ? vehicle : v))
+        : [vehicle, ...state.vehicles];
+      return { vehicles };
+    });
+    emitAction({ action: 'vehicle.save', payload: { vehicle } });
+  },
 
-      assignStaffToBooking: (bookingId, staffName) =>
-        set((state) => ({
-          bookings: state.bookings.map((b) =>
-            b.id === bookingId ? { ...b, assignedStaff: staffName } : b
-          ),
-        })),
+  deleteVehicle: (vehicleId) => {
+    set((state) => ({
+      vehicles: state.vehicles.filter((v) => v.id !== vehicleId),
+      favorites: state.favorites.filter((id) => id !== vehicleId),
+    }));
+    emitAction({ action: 'vehicle.delete', payload: { vehicleId } });
+  },
 
-      signBookingContract: (bookingId, signatureDataUrl) =>
-        set((state) => ({
-          bookings: state.bookings.map((b) =>
-            b.id === bookingId
-              ? {
-                  ...b,
-                  contractSigned: true,
-                  contractSignatureDataUrl: signatureDataUrl,
-                }
-              : b
-          ),
-        })),
+  sendChatMessage: (text) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    const nowLabel = new Date().toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+    const userMsg: ChatMessage = {
+      id: `msg-u-${Date.now()}`,
+      sender: 'user',
+      senderName: get().profile.fullName.split(' ')[0] || 'You',
+      text: trimmed,
+      timestamp: nowLabel,
+    };
+    set((state) => ({
+      chatMessages: [...state.chatMessages, userMsg],
+    }));
+    emitAction({ action: 'chat.send', payload: { text: trimmed } });
+  },
 
-      completeInspection: (payload) => {
-        const state = get();
-        const record: InspectionRecord = {
-          ...payload,
-          id: `ins-${Date.now()}`,
-          completedAt: new Date().toISOString(),
-        };
+  markNotificationsRead: () => {
+    set((state) => ({
+      notifications: state.notifications.map((n) => ({ ...n, read: true })),
+    }));
+    emitAction({ action: 'notifications.read', payload: {}, silent: true });
+  },
 
-        set({
-          inspections: [record, ...state.inspections],
-          bookings: state.bookings.map((b) =>
-            b.id === payload.bookingId
-              ? {
-                  ...b,
-                  inspectionStatus: 'Completed',
-                  inspectionCondition: payload.condition,
-                  status: b.status === 'Confirmed' ? 'Active' : b.status,
-                }
-              : b
-          ),
-          vehicles: state.vehicles.map((v) =>
-            v.id === payload.vehicleId
-              ? {
-                  ...v,
-                  mileage: Math.max(v.mileage, payload.mileage),
-                  status: payload.condition === 'Damage' ? 'Maintenance' : v.status,
-                }
-              : v
-          ),
-          notifications: [
-            {
-              id: `ntf-ins-${Date.now()}`,
-              title: `Inspection Completed · ${payload.bookingId}`,
-              detail: `Condition: ${payload.condition} · ${payload.mileage.toLocaleString()} mi · Fuel ${payload.fuelLevel}%.`,
-              timestamp: 'Just now',
-              read: false,
-              role: 'all',
-            },
-            ...state.notifications,
-          ],
-        });
+  updateSettings: (patch) => {
+    set((state) => ({
+      settings: { ...state.settings, ...patch },
+    }));
+    emitAction({ action: 'settings.update', payload: { patch } });
+  },
 
-        get().showToast({
-          title: 'Inspection saved',
-          description: `${payload.bookingId} updated to ${payload.condition}.`,
-          variant: 'success',
-        });
+  showToast: (toast) => {
+    if (toastTimer) clearTimeout(toastTimer);
+    const id = `toast-${Date.now()}`;
+    set({ activeToast: { ...toast, id } });
+    toastTimer = setTimeout(() => {
+      set((state) => (state.activeToast?.id === id ? { activeToast: null } : {}));
+    }, 3200);
+  },
 
-        return record;
-      },
-
-      saveVehicle: (vehicle) =>
-        set((state) => {
-          const exists = state.vehicles.some((v) => v.id === vehicle.id);
-          const vehicles = exists
-            ? state.vehicles.map((v) => (v.id === vehicle.id ? vehicle : v))
-            : [vehicle, ...state.vehicles];
-          return { vehicles };
-        }),
-
-      deleteVehicle: (vehicleId) =>
-        set((state) => ({
-          vehicles: state.vehicles.filter((v) => v.id !== vehicleId),
-          favorites: state.favorites.filter((id) => id !== vehicleId),
-        })),
-
-      sendChatMessage: (text) => {
-        const trimmed = text.trim();
-        if (!trimmed) return;
-        const nowLabel = new Date().toLocaleTimeString('en-US', {
-          hour: 'numeric',
-          minute: '2-digit',
-        });
-        const userMsg: ChatMessage = {
-          id: `msg-u-${Date.now()}`,
-          sender: 'user',
-          senderName: get().profile.fullName.split(' ')[0] || 'You',
-          text: trimmed,
-          timestamp: nowLabel,
-        };
-        set((state) => ({
-          chatMessages: [...state.chatMessages, userMsg],
-        }));
-
-        setTimeout(() => {
-          const reply: ChatMessage = {
-            id: `msg-s-${Date.now()}`,
-            sender: 'support',
-            senderName: 'YP Support · Marcus',
-            text: `Thanks! We noted "${trimmed.slice(0, 60)}" on your account. Our Miami Airport desk is ready to assist.`,
-            timestamp: new Date().toLocaleTimeString('en-US', {
-              hour: 'numeric',
-              minute: '2-digit',
-            }),
-          };
-          set((state) => ({
-            chatMessages: [...state.chatMessages, reply],
-          }));
-        }, 650);
-      },
-
-      markNotificationsRead: () =>
-        set((state) => ({
-          notifications: state.notifications.map((n) => ({ ...n, read: true })),
-        })),
-
-      updateSettings: (patch) =>
-        set((state) => ({
-          settings: { ...state.settings, ...patch },
-        })),
-
-      showToast: (toast) => {
-        if (toastTimer) clearTimeout(toastTimer);
-        const id = `toast-${Date.now()}`;
-        set({ activeToast: { ...toast, id } });
-        toastTimer = setTimeout(() => {
-          set((state) => (state.activeToast?.id === id ? { activeToast: null } : {}));
-        }, 3200);
-      },
-
-      dismissToast: () => set({ activeToast: null }),
-    }),
-    {
-      name: 'yp-auto-rental-store-v2',
-      storage: createJSONStorage(() => localStorage),
-      partialize: (state) => ({
-        hasCompletedOnboarding: state.hasCompletedOnboarding,
-        activeRole: state.activeRole,
-        viewMode: state.viewMode,
-        isAuthenticated: state.isAuthenticated,
-        profile: state.profile,
-        searchCriteria: state.searchCriteria,
-        vehicles: state.vehicles,
-        favorites: state.favorites,
-        bookings: state.bookings,
-        inspections: state.inspections,
-        customers: state.customers,
-        staffMembers: state.staffMembers,
-        chatMessages: state.chatMessages,
-        notifications: state.notifications,
-        settings: state.settings,
-      }),
-    }
-  )
-);
+  dismissToast: () => set({ activeToast: null }),
+}));

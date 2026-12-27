@@ -18,7 +18,7 @@ export type FuelType = 'Gas' | 'Hybrid' | 'Electric';
 
 export type VehicleStatus = 'Available' | 'Rented' | 'Maintenance';
 
-export type BookingStatus = 'Confirmed' | 'Pending' | 'Active' | 'Completed' | 'Cancelled';
+export type BookingStatus = 'Confirmed' | 'Pending' | 'Active' | 'Completed' | 'Cancelled' | 'Pending Payment' | 'On Hold' | 'Failed' | 'Waiting Confirmation';
 
 export type InspectionCondition = 'Good' | 'Minor Issue' | 'Damage';
 
@@ -71,6 +71,8 @@ export interface AddOnOption {
 }
 
 export interface SearchCriteria {
+  unit?: import('./operations').Unit;
+  coupon?: string;
   mode: RentalMode;
   pickupLocation: string;
   returnLocation: string;
@@ -81,6 +83,7 @@ export interface SearchCriteria {
 }
 
 export interface InspectionRecord {
+  stage?: 'Pickup' | 'Return';
   id: string;
   bookingId: string;
   vehicleId: string;
@@ -94,6 +97,11 @@ export interface InspectionRecord {
 }
 
 export interface Booking {
+  payments?: import('./operations').Entry[];
+  discount?: number;
+  coupon?: string;
+  securityDeposit?: number;
+  unit?: import('./operations').Unit;
   id: string;
   vehicleId: string;
   vehicleName: string;
@@ -158,6 +166,7 @@ export interface StaffMember {
 }
 
 export interface ChatMessage {
+  customerId?: string;
   id: string;
   sender: 'user' | 'support';
   senderName: string;

@@ -10,6 +10,7 @@ import {
   ClipboardCheck,
   Upload,
 } from 'lucide-react';
+import { useOps, record, maintenance } from '@/store/operations';
 import { useAppStore } from '@/store/useAppStore';
 import { inspectionSchema } from '@/lib/schemas';
 import { VehicleImage } from '@/components/shell/VehicleImage';
@@ -43,6 +44,21 @@ export function InspectionStepper({
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (
+      !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||
+      file.size > 450000 ||
+      photos.length >= 4
+    ) {
+      setError('Use up to four JPEG, PNG or WebP files under 450 KB each.');
+      return;
+    }
+    const used =
+      JSON.stringify(useAppStore.getState()).length + photos.reduce((size, p) => size + p.length, 0);
+    if (used + file.size * 1.4 > 3900000) {
+      setError('Photo storage is full for this preview.');
+      return;
+    }
+    setError(null);
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
@@ -53,6 +69,11 @@ export function InspectionStepper({
   };
 
   const handleComplete = () => {
+    if (!['Confirmed', 'Active'].includes(booking.status)) {
+      setError('Confirm the booking before pickup.');
+      setStep(1);
+      return;
+    }
     const parsed = inspectionSchema.safeParse({
       mileage: Number(mileage.replace(/,/g, '')),
       fuelLevel,
@@ -66,32 +87,40 @@ export function InspectionStepper({
     }
     setError(null);
     completeInspection({
+      stage: booking.status === 'Active' ? 'Return' : 'Pickup',
       bookingId: booking.id,
       vehicleId: booking.vehicleId,
-      inspectorName: 'Marcus Diaz',
+      inspectorName:
+        useOps.getState().tasks.find((t) => t.module === 'My account')?.title ??
+        booking.assignedStaff ??
+        'Staff',
       mileage: parsed.data.mileage,
       fuelLevel: parsed.data.fuelLevel,
       condition: parsed.data.condition,
       notes: parsed.data.notes ?? '',
       photos,
     });
+    if (parsed.data.condition === 'Damage') maintenance(booking.vehicleId, true);
+    record(
+      booking.id +
+        ' · ' +
+        (booking.status === 'Active' ? 'Return' : 'Pickup') +
+        ' inspection · ' +
+        photos.length +
+        ' photos',
+    );
     onCompleted();
   };
 
   const STEPS = [
-    { num: 1, label: 'Pickup' },
+    { num: 1, label: booking.status === 'Active' ? 'Return' : 'Pickup' },
     { num: 2, label: 'Condition' },
     { num: 3, label: 'Photos' },
     { num: 4, label: 'Complete' },
   ];
 
   return (
-    <div
-      className={cn(
-        'space-y-4 pb-6',
-        viewMode === 'desktop' ? 'mx-auto max-w-2xl' : 'px-4 pt-3'
-      )}
-    >
+    <div className={cn('space-y-4 pb-6', viewMode === 'desktop' ? 'mx-auto max-w-2xl' : 'px-4 pt-3')}>
       {/* Header */}
       <div className="flex items-center gap-3">
         <button
@@ -102,7 +131,9 @@ export function InspectionStepper({
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
-        <h1 className="text-lg font-extrabold text-[#0B1F4B]">Vehicle Inspection</h1>
+        <h1 className="text-lg font-extrabold text-[#0B1F4B]">
+          {booking.status === 'Active' ? 'Return' : 'Pickup'} Inspection
+        </h1>
       </div>
 
       {/* 4-Step Stepper */}
@@ -118,16 +149,13 @@ export function InspectionStepper({
                     'flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold tabular-nums',
                     active && 'bg-[#1D5BFF] text-white',
                     done && 'bg-[#10B981] text-white',
-                    !active && !done && 'bg-[#E2E8F0] text-[#64748B]'
+                    !active && !done && 'bg-[#E2E8F0] text-[#64748B]',
                   )}
                 >
                   {done ? <Check className="h-3.5 w-3.5" /> : s.num}
                 </div>
                 <span
-                  className={cn(
-                    'text-[10px] font-semibold',
-                    active ? 'text-[#1D5BFF]' : 'text-[#64748B]'
-                  )}
+                  className={cn('text-[10px] font-semibold', active ? 'text-[#1D5BFF]' : 'text-[#64748B]')}
                 >
                   {s.label}
                 </span>
@@ -136,7 +164,7 @@ export function InspectionStepper({
                 <div
                   className={cn(
                     'mb-4 h-[2px] flex-1 mx-1.5 rounded-full',
-                    step > s.num ? 'bg-[#10B981]' : 'bg-[#E2E8F0]'
+                    step > s.num ? 'bg-[#10B981]' : 'bg-[#E2E8F0]',
                   )}
                 />
               )}
@@ -162,9 +190,7 @@ export function InspectionStepper({
       </Card>
 
       {error && (
-        <p className="rounded-xl bg-[#FEF2F2] px-3 py-2 text-xs font-semibold text-[#EF4444]">
-          {error}
-        </p>
+        <p className="rounded-xl bg-[#FEF2F2] px-3 py-2 text-xs font-semibold text-[#EF4444]">{error}</p>
       )}
 
       {/* STEP 1: PICKUP (Mileage, Fuel Slider, Quick Condition) */}
@@ -189,15 +215,13 @@ export function InspectionStepper({
           <div>
             <div className="flex items-center justify-between">
               <Label htmlFor="insp-fuel">Fuel Level *</Label>
-              <span className="text-sm font-extrabold text-[#0B1F4B] tabular-nums">
-                {fuelLevel}%
-              </span>
+              <span className="text-sm font-extrabold text-[#0B1F4B] tabular-nums">{fuelLevel}%</span>
             </div>
             <div className="relative mt-2.5 h-3 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
               <div
                 className={cn(
                   'h-full rounded-full transition-all',
-                  fuelLevel >= 50 ? 'bg-[#10B981]' : fuelLevel >= 25 ? 'bg-[#F59E0B]' : 'bg-[#EF4444]'
+                  fuelLevel >= 50 ? 'bg-[#10B981]' : fuelLevel >= 25 ? 'bg-[#F59E0B]' : 'bg-[#EF4444]',
                 )}
                 style={{ width: `${fuelLevel}%` }}
               />
@@ -220,9 +244,24 @@ export function InspectionStepper({
             <div className="mt-2 grid grid-cols-3 gap-2">
               {(
                 [
-                  { id: 'Good', icon: CheckCircle2, color: 'text-[#10B981]', border: 'border-[#10B981] bg-[#ECFDF5]' },
-                  { id: 'Minor Issue', icon: AlertTriangle, color: 'text-[#F59E0B]', border: 'border-[#F59E0B] bg-[#FFFBEB]' },
-                  { id: 'Damage', icon: AlertTriangle, color: 'text-[#EF4444]', border: 'border-[#EF4444] bg-[#FEF2F2]' },
+                  {
+                    id: 'Good',
+                    icon: CheckCircle2,
+                    color: 'text-[#10B981]',
+                    border: 'border-[#10B981] bg-[#ECFDF5]',
+                  },
+                  {
+                    id: 'Minor Issue',
+                    icon: AlertTriangle,
+                    color: 'text-[#F59E0B]',
+                    border: 'border-[#F59E0B] bg-[#FFFBEB]',
+                  },
+                  {
+                    id: 'Damage',
+                    icon: AlertTriangle,
+                    color: 'text-[#EF4444]',
+                    border: 'border-[#EF4444] bg-[#FEF2F2]',
+                  },
                 ] as const
               ).map((item) => {
                 const Icon = item.icon;
@@ -234,7 +273,7 @@ export function InspectionStepper({
                     onClick={() => setCondition(item.id)}
                     className={cn(
                       'flex flex-col items-center justify-center gap-1.5 rounded-xl border p-3 text-center transition-all',
-                      active ? item.border : 'border-[#E6ECF5] bg-white hover:bg-[#F8FAFC]'
+                      active ? item.border : 'border-[#E6ECF5] bg-white hover:bg-[#F8FAFC]',
                     )}
                   >
                     <Icon className={cn('h-5 w-5', active ? item.color : 'text-[#94A3B8]')} />
@@ -352,7 +391,9 @@ export function InspectionStepper({
             </div>
             <div className="flex justify-between">
               <span className="text-[#64748B]">Odometer</span>
-              <span className="font-bold tabular-nums">{Number(mileage.replace(/,/g, '')).toLocaleString()} mi</span>
+              <span className="font-bold tabular-nums">
+                {Number(mileage.replace(/,/g, '')).toLocaleString()} mi
+              </span>
             </div>
             <div className="flex justify-between">
               <span className="text-[#64748B]">Fuel Level</span>
@@ -366,8 +407,8 @@ export function InspectionStepper({
                   condition === 'Good'
                     ? 'text-[#10B981]'
                     : condition === 'Minor Issue'
-                    ? 'text-[#F59E0B]'
-                    : 'text-[#EF4444]'
+                      ? 'text-[#F59E0B]'
+                      : 'text-[#EF4444]',
                 )}
               >
                 {condition}

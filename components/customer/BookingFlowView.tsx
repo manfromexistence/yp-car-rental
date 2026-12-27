@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ArrowLeft,
   CalendarPlus,
@@ -16,8 +16,10 @@ import {
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useAppStore } from '@/store/useAppStore';
+import { queueAction, getSyncUser, refreshWorkspace } from '@/store/sync';
 import { SEED_ADD_ONS } from '@/lib/mock-data';
-import { calculateDaysBetween, calculateRentalPrice } from '@/lib/rental-logic';
+import { balance } from '@/lib/operations';
+import { useRentalQuote } from './useRentalQuote';
 import { bookingPaymentSchema } from '@/lib/schemas';
 import { downloadBookingIcs } from '@/lib/ics';
 import { VehicleImage } from '@/components/shell/VehicleImage';
@@ -48,8 +50,7 @@ export function BookingFlowView({
   onCompleteViewBooking: () => void;
 }) {
   const search = useAppStore((s) => s.searchCriteria);
-  const profile = useAppStore((s) => s.profile);
-  const addBooking = useAppStore((s) => s.addBooking);
+  const [saving, setSaving] = useState(false);
   const settings = useAppStore((s) => s.settings);
   const showToast = useAppStore((s) => s.showToast);
   const viewMode = useAppStore((s) => s.viewMode);
@@ -62,58 +63,59 @@ export function BookingFlowView({
   const [confirmedBooking, setConfirmedBooking] = useState<Booking | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const days = calculateDaysBetween(search.pickupDate, search.returnDate);
-  const price = useMemo(
-    () =>
-      calculateRentalPrice(
-        vehicle.weeklyPrice,
-        days,
-        selectedAddOns,
-        SEED_ADD_ONS,
-        settings.taxRatePercent / 100
-      ),
-    [vehicle.weeklyPrice, days, selectedAddOns, settings.taxRatePercent]
-  );
+  const { price, error, listing } = useRentalQuote(vehicle, selectedAddOns);
+
+  const [plan, setPlan] = useState('Full payment');
+  const [advance, setAdvance] = useState('');
+  const payNow = plan === 'Full payment' ? price.totalAmount : plan === 'Pay at pickup' ? 0 : Number(advance);
 
   const toggleAddOn = (id: string) => {
-    setSelectedAddOns((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
+    setSelectedAddOns((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
   };
 
-  const handlePayNow = () => {
+  const handlePayNow = async () => {
+    if (saving) return;
+    if (error) return setPaymentError(error);
+    if (
+      plan === 'Booking deposit' &&
+      (!Number.isFinite(payNow) ||
+        payNow <= 0 ||
+        payNow >= price.totalAmount ||
+        Number(payNow.toFixed(2)) !== payNow)
+    )
+      return setPaymentError('Enter a deposit less than the invoice total, with at most two decimal places.');
     const res = bookingPaymentSchema.safeParse({ paymentMethod, agreedToTerms });
     if (!res.success) {
       setPaymentError(res.error.issues[0]?.message ?? 'Please agree to the terms to continue.');
       return;
     }
     setPaymentError(null);
-    const created = addBooking({
-      vehicleId: vehicle.id,
-      vehicleName: vehicle.name,
-      customerId: 'cust-1',
-      customerName: profile.fullName,
-      customerEmail: profile.email,
-      pickupLocation: search.pickupLocation,
-      returnLocation: search.returnLocation,
-      pickupDate: search.pickupDate,
-      returnDate: search.returnDate,
-      pickupTime: search.pickupTime,
-      returnTime: search.returnTime,
-      days: price.days,
-      addOnIds: selectedAddOns,
-      baseAmount: price.baseAmount,
-      addOnsAmount: price.addOnsAmount,
-      taxAmount: price.taxAmount,
-      totalAmount: price.totalAmount,
-      paymentMethod,
-      status: 'Confirmed',
-      inspectionStatus: 'Pending',
-      assignedStaff: 'Marcus Diaz',
-      contractSigned: false,
-    });
-    setConfirmedBooking(created);
-    setStep(4);
+    setSaving(true);
+    try {
+      if (!getSyncUser()) await refreshWorkspace(true);
+      if (!getSyncUser()) {
+        location.assign('/sign-in/?redirect_url=' + encodeURIComponent(location.pathname));
+        return;
+      }
+      const response = await queueAction('booking.create', {
+        vehicleId: vehicle.id,
+        search,
+        extras: selectedAddOns,
+        paymentMethod,
+        agreedToTerms,
+        payNow,
+        expected: price.totalAmount,
+      });
+      const created = response?.state?.bookings?.find((b: Booking) => b.id === response.result?.id);
+      if (!created) {
+        setPaymentError('Reservation not confirmed. Check availability and try again.');
+        return;
+      }
+      setConfirmedBooking(created);
+      setStep(4);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleCopyId = async () => {
@@ -134,7 +136,7 @@ export function BookingFlowView({
       <div
         className={cn(
           'flex flex-1 flex-col items-center justify-center py-8 text-center',
-          viewMode === 'desktop' ? 'mx-auto max-w-md' : 'px-5'
+          viewMode === 'desktop' ? 'mx-auto max-w-md' : 'px-5',
         )}
       >
         <motion.div
@@ -147,9 +149,7 @@ export function BookingFlowView({
         </motion.div>
 
         <h1 className="mt-6 text-2xl font-extrabold text-[#0B1F4B]">Booking Confirmed!</h1>
-        <p className="mt-1.5 text-sm text-[#64748B]">
-          Your vehicle has been successfully reserved.
-        </p>
+        <p className="mt-1.5 text-sm text-[#64748B]">Your vehicle has been successfully reserved.</p>
 
         <Card className="mt-6 w-full p-4 text-left">
           <div className="flex items-center justify-between border-b border-[#E6ECF5] pb-3">
@@ -186,11 +186,15 @@ export function BookingFlowView({
               <span className="font-semibold">{confirmedBooking.pickupLocation}</span>
             </div>
             <div className="flex items-center justify-between border-t border-[#E6ECF5] pt-2">
-              <span className="font-semibold text-[#0F172A]">Total Paid</span>
+              <span className="font-semibold text-[#0F172A]">Paid</span>
               <span className="text-sm font-extrabold text-[#10B981] tabular-nums">
-                {formatCurrency(confirmedBooking.totalAmount)}
+                {formatCurrency(balance(confirmedBooking).paid)}
               </span>
             </div>
+            <p>Balance at pickup · {formatCurrency(balance(confirmedBooking).due)}</p>
+            {!!confirmedBooking.securityDeposit && (
+              <p>Refundable security deposit · {formatCurrency(confirmedBooking.securityDeposit)}</p>
+            )}
           </div>
         </Card>
 
@@ -220,12 +224,7 @@ export function BookingFlowView({
   }
 
   return (
-    <div
-      className={cn(
-        'space-y-4 pb-6',
-        viewMode === 'desktop' ? 'mx-auto max-w-2xl' : 'px-4 pt-3'
-      )}
-    >
+    <div className={cn('space-y-4 pb-6', viewMode === 'desktop' ? 'mx-auto max-w-2xl' : 'px-4 pt-3')}>
       {/* Header */}
       <div className="flex items-center gap-3">
         <button
@@ -258,16 +257,13 @@ export function BookingFlowView({
                     'flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold tabular-nums',
                     active && 'bg-[#1D5BFF] text-white',
                     done && 'bg-[#10B981] text-white',
-                    !active && !done && 'bg-[#E2E8F0] text-[#64748B]'
+                    !active && !done && 'bg-[#E2E8F0] text-[#64748B]',
                   )}
                 >
                   {done ? <Check className="h-3.5 w-3.5" /> : item.num}
                 </div>
                 <span
-                  className={cn(
-                    'text-[11px] font-semibold',
-                    active ? 'text-[#1D5BFF]' : 'text-[#64748B]'
-                  )}
+                  className={cn('text-[11px] font-semibold', active ? 'text-[#1D5BFF]' : 'text-[#64748B]')}
                 >
                   {item.label}
                 </span>
@@ -276,7 +272,7 @@ export function BookingFlowView({
                 <div
                   className={cn(
                     'mb-4 h-[2px] flex-1 mx-2 rounded-full',
-                    step > item.num ? 'bg-[#10B981]' : 'bg-[#E2E8F0]'
+                    step > item.num ? 'bg-[#10B981]' : 'bg-[#E2E8F0]',
                   )}
                 />
               )}
@@ -332,21 +328,20 @@ export function BookingFlowView({
           <Card className="p-4 space-y-2.5">
             <h2 className="text-sm font-bold text-[#0F172A]">Rental Summary</h2>
             <div className="flex justify-between text-xs text-[#475569]">
-              <span>Rental ({price.days} days)</span>
+              <span>Rental ({price.unit})</span>
               <span className="font-semibold tabular-nums">{formatCurrency(price.baseAmount)}</span>
             </div>
             {price.addOnsAmount > 0 && (
               <div className="flex justify-between text-xs text-[#475569]">
                 <span>Selected Add-ons</span>
-                <span className="font-semibold tabular-nums">
-                  {formatCurrency(price.addOnsAmount)}
-                </span>
+                <span className="font-semibold tabular-nums">{formatCurrency(price.addOnsAmount)}</span>
               </div>
             )}
             <div className="flex justify-between text-xs text-[#475569]">
               <span>Taxes &amp; Fees</span>
               <span className="font-semibold tabular-nums">{formatCurrency(price.taxAmount)}</span>
             </div>
+            {price.discount > 0 && <p className="text-sm">Discount −{formatCurrency(price.discount)}</p>}
             <div className="flex justify-between border-t border-[#E6ECF5] pt-2.5 text-sm font-extrabold text-[#0B1F4B]">
               <span>Total</span>
               <span className="tabular-nums">{formatCurrency(price.totalAmount)}</span>
@@ -374,13 +369,13 @@ export function BookingFlowView({
                     'flex w-full items-start gap-3 rounded-2xl border p-4 text-left transition-all',
                     selected
                       ? 'border-[#1D5BFF] bg-[#EBF1FF]/60 shadow-sm'
-                      : 'border-[#E6ECF5] bg-white hover:border-[#CBD5E1]'
+                      : 'border-[#E6ECF5] bg-white hover:border-[#CBD5E1]',
                   )}
                 >
                   <div
                     className={cn(
                       'mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl',
-                      selected ? 'bg-[#1D5BFF] text-white' : 'bg-[#F1F5F9] text-[#475569]'
+                      selected ? 'bg-[#1D5BFF] text-white' : 'bg-[#F1F5F9] text-[#475569]',
                     )}
                   >
                     {selected ? <CheckCircle2 className="h-4.5 w-4.5" /> : <Shield className="h-4.5 w-4.5" />}
@@ -399,7 +394,7 @@ export function BookingFlowView({
 
           <Card className="p-4 space-y-2">
             <div className="flex justify-between text-xs text-[#475569]">
-              <span>Base Rental ({price.days} days)</span>
+              <span>Base Rental ({price.unit})</span>
               <span className="tabular-nums font-semibold">{formatCurrency(price.baseAmount)}</span>
             </div>
             <div className="flex justify-between text-xs text-[#475569]">
@@ -410,6 +405,7 @@ export function BookingFlowView({
               <span>Taxes &amp; Fees ({settings.taxRatePercent}%)</span>
               <span className="tabular-nums font-semibold">{formatCurrency(price.taxAmount)}</span>
             </div>
+            {price.discount > 0 && <p className="text-sm">Discount −{formatCurrency(price.discount)}</p>}
             <div className="flex justify-between border-t border-[#E6ECF5] pt-2 text-sm font-extrabold text-[#0B1F4B]">
               <span>Updated Total</span>
               <span className="tabular-nums">{formatCurrency(price.totalAmount)}</span>
@@ -435,7 +431,48 @@ export function BookingFlowView({
             </p>
           </Card>
 
-          <div className="space-y-2.5" role="radiogroup" aria-label="Payment method">
+          <Card className="space-y-3 p-4 text-sm">
+            <label className="grid gap-1">
+              Payment timing
+              <select
+                className="rounded-xl border p-3"
+                value={plan}
+                onChange={(e) => {
+                  setPlan(e.target.value);
+                  setPaymentError(null);
+                }}
+              >
+                <option>Full payment</option>
+                <option>Booking deposit</option>
+                <option>Pay at pickup</option>
+              </select>
+            </label>
+            {plan === 'Booking deposit' && (
+              <input
+                aria-label="Booking deposit"
+                placeholder="Booking deposit"
+                type="number"
+                min="0.01"
+                step="0.01"
+                className="w-full rounded-xl border p-3"
+                value={advance}
+                onChange={(e) => setAdvance(e.target.value)}
+              />
+            )}
+            <p>
+              Due now {formatCurrency(payNow)} · At pickup{' '}
+              {formatCurrency(Math.max(0, price.totalAmount - payNow))}
+            </p>
+            {!!listing?.securityDeposit && (
+              <p>Separate refundable deposit at pickup · {formatCurrency(listing.securityDeposit)}</p>
+            )}
+          </Card>
+          <div
+            className="space-y-2.5"
+            hidden={plan === 'Pay at pickup'}
+            role="radiogroup"
+            aria-label="Payment method"
+          >
             {PAYMENT_METHODS.map((pm) => {
               const Icon = pm.icon;
               const selected = paymentMethod === pm.id;
@@ -450,13 +487,13 @@ export function BookingFlowView({
                     'flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left transition-all',
                     selected
                       ? 'border-[#1D5BFF] bg-[#EBF1FF]/60 shadow-sm'
-                      : 'border-[#E6ECF5] bg-white hover:border-[#CBD5E1]'
+                      : 'border-[#E6ECF5] bg-white hover:border-[#CBD5E1]',
                   )}
                 >
                   <div
                     className={cn(
                       'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl',
-                      selected ? 'bg-[#1D5BFF] text-white' : 'bg-[#F1F5F9] text-[#0B1F4B]'
+                      selected ? 'bg-[#1D5BFF] text-white' : 'bg-[#F1F5F9] text-[#0B1F4B]',
                     )}
                   >
                     <Icon className="h-5 w-5" />
@@ -468,7 +505,7 @@ export function BookingFlowView({
                   <span
                     className={cn(
                       'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2',
-                      selected ? 'border-[#1D5BFF]' : 'border-[#CBD5E1]'
+                      selected ? 'border-[#1D5BFF]' : 'border-[#CBD5E1]',
                     )}
                   >
                     {selected && <span className="h-2.5 w-2.5 rounded-full bg-[#1D5BFF]" />}
@@ -494,16 +531,14 @@ export function BookingFlowView({
             </span>
           </label>
 
-          {paymentError && (
-            <p className="text-xs font-semibold text-[#EF4444]">{paymentError}</p>
-          )}
+          {paymentError && <p className="text-xs font-semibold text-[#EF4444]">{paymentError}</p>}
 
-          <ShimmerButton size="lg" className="w-full" onClick={handlePayNow}>
-            Pay Now
+          <ShimmerButton size="lg" className="w-full" disabled={saving} onClick={handlePayNow}>
+            {plan === 'Pay at pickup' ? 'Reserve now' : 'Pay Now'}
           </ShimmerButton>
           <p className="flex items-center justify-center gap-1.5 text-[11px] text-[#64748B]">
             <Lock className="h-3.5 w-3.5" />
-            Secure &amp; Encrypted Payment (Demo Mode)
+            Simulated payment. No funds will be transferred.
           </p>
         </div>
       )}

@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
 import { ArrowRight, Fuel, Heart, Search, Star, Users } from 'lucide-react';
+import { useCmsStore } from '@/store/cms-store';
 import { useAppStore } from '@/store/useAppStore';
 import { filterAndSortVehicles } from '@/lib/rental-logic';
 import { SiteNavbar } from './SiteNavbar';
@@ -17,7 +18,13 @@ import type { VehicleCategory } from '@/lib/types';
 const CATEGORIES: Array<'All' | VehicleCategory> = ['All', 'SUV', 'Sedan', 'Luxury', 'Truck'];
 
 export function FleetCatalogPage() {
-  const vehicles = useAppStore((s) => s.vehicles);
+  const listings = useCmsStore(s => s.data.fleet.vehicles);
+  const inventory = useAppStore(s => s.vehicles);
+  const vehicles = useMemo(() => inventory.flatMap(vehicle => {
+    const listing = listings.find(item => item.id === vehicle.id);
+    if (listing?.visible === false) return [];
+    return [{ ...vehicle, weeklyPrice: listing?.weeklyPrice ?? vehicle.weeklyPrice }];
+  }), [listings, inventory]);
   const favorites = useAppStore((s) => s.favorites);
   const toggleFavorite = useAppStore((s) => s.toggleFavorite);
 
@@ -208,8 +215,8 @@ export function FleetCatalogPage() {
 
                       <div className="mt-5 flex items-center justify-between border-t border-[#E6ECF5] pt-4">
                         <p className="text-xl font-extrabold text-[#0B1F4B] tabular-nums">
-                          {formatCurrency(v.weeklyPrice)}
-                          <span className="text-xs font-medium text-[#64748B]"> /wk</span>
+                          {formatCurrency(listings.find(item => item.id === v.id)?.pricePerDay ?? v.weeklyPrice / 7)}
+                          <span className="text-xs font-medium text-[#64748B]"> /day</span>
                         </p>
                         <Link
                           href={`/fleet/${v.id}`}

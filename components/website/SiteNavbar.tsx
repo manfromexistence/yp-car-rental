@@ -42,7 +42,7 @@ export function SiteNavbar({ transparent = false }: { transparent?: boolean }) {
   return (
     <header
       className={cn(
-        'sticky top-0 z-50 h-16 w-full transition-colors duration-200',
+        'sticky top-0 z-50 h-16 whitespace-nowrap w-full transition-colors duration-200',
         transparent
           ? 'border-b border-white/10 bg-[#0B1F4B]/75 text-white backdrop-blur-xl'
           : 'border-b border-[#E6ECF5] bg-white/88 text-[#0F172A] backdrop-blur-xl'

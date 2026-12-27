@@ -21,12 +21,9 @@ import {
 } from 'lucide-react';
 import { useAppStore } from '@/store/useAppStore';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { computeStaffKpis } from '@/lib/rental-logic';
+
 import { YpLogo } from '@/components/shell/YpLogo';
-import {
-  NotificationBellButton,
-  NotificationDrawer,
-} from '@/components/shell/NotificationDrawer';
+import { NotificationBellButton, NotificationDrawer } from '@/components/shell/NotificationDrawer';
 import { VehicleImage } from '@/components/shell/VehicleImage';
 import { NumberTicker } from '@/components/motion/MotionPrimitives';
 import {
@@ -42,11 +39,13 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { Button, Card, Input, Modal } from '@/components/ui/primitives';
+import { balance } from '@/lib/operations';
+import { Operations } from './Operations';
 import { InspectionStepper } from './InspectionStepper';
 import { cn, formatDateCompact, formatMileage } from '@/lib/utils';
 import type { Booking } from '@/lib/types';
 
-type StaffTab = 'home' | 'bookings' | 'vehicles' | 'documents' | 'more';
+type StaffTab = 'operations' | 'home' | 'bookings' | 'vehicles' | 'documents' | 'more';
 
 function StaffSidebarBrand() {
   const { collapsed } = useSidebar();
@@ -71,7 +70,7 @@ function StaffSidebarLinks() {
         href="/"
         className={cn(
           'flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-xs font-semibold text-[#475569] hover:bg-[#F5F7FB] hover:text-[#0B1F4B]',
-          collapsed && 'justify-center px-0'
+          collapsed && 'justify-center px-0',
         )}
       >
         <ExternalLink className="h-3.5 w-3.5 shrink-0" />
@@ -81,7 +80,7 @@ function StaffSidebarLinks() {
         href="/admin"
         className={cn(
           'flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-xs font-semibold text-[#475569] hover:bg-[#F5F7FB] hover:text-[#0B1F4B]',
-          collapsed && 'justify-center px-0'
+          collapsed && 'justify-center px-0',
         )}
       >
         <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
@@ -108,7 +107,66 @@ export function StaffPortal({ forceDesktopShell = false }: { forceDesktopShell?:
   const [qrLookup, setQrLookup] = useState('');
   const [notifOpen, setNotifOpen] = useState(false);
 
-  const kpis = computeStaffKpis(bookings, inspections);
+  const [stageFilter, setStageFilter] = useState('');
+  const [inspectionSearch, setInspectionSearch] = useState('');
+  const [paymentFilter, setPaymentFilter] = useState('');
+  const [plan, setPlan] = useState('All plans');
+  const [locationFilter, setLocationFilter] = useState('');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
+  const [query, setQuery] = useState('');
+  const [status, setStatus] = useState('');
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/New_York' }).format(new Date());
+  const visibleBookings = bookings.filter((b) => {
+    if (
+      (locationFilter && b.pickupLocation !== locationFilter) ||
+      (fromDate && b.returnDate < fromDate) ||
+      (toDate && b.pickupDate > toDate)
+    )
+      return false;
+    if (paymentFilter && balance(b).status !== paymentFilter) return false;
+    if (status && b.status !== status) return false;
+    if (
+      ![b.id, b.vehicleName, b.customerName, b.pickupLocation]
+        .join(' ')
+        .toLowerCase()
+        .includes(query.trim().toLowerCase())
+    )
+      return false;
+    if (plan === 'All plans') return true;
+    if (['Completed', 'Cancelled', 'Failed'].includes(b.status)) return false;
+    switch (plan) {
+      case 'Pickups today':
+        return b.pickupDate === today;
+      case 'Returns today':
+        return b.returnDate === today;
+      case 'Current rentals':
+        return b.status === 'Active';
+      case 'Overdue returns':
+        return b.status === 'Active' && b.returnDate < today;
+      case 'Upcoming bookings':
+        return b.pickupDate > today;
+      case 'Upcoming returns':
+        return b.returnDate > today;
+      case 'Payment due':
+        return balance(b).due > 0;
+      case 'No show':
+        return b.pickupDate < today && b.status === 'Confirmed';
+    }
+  });
+  const open = bookings.filter((b) => ['Confirmed', 'Active'].includes(b.status));
+  const kpis = {
+    pickups: open.filter((b) => b.status === 'Confirmed' && b.pickupDate === today).length,
+    returns: open.filter((b) => b.status === 'Active' && b.returnDate === today).length,
+    pending: open.filter(
+      (b) =>
+        !inspections.some(
+          (i) =>
+            i.bookingId === b.id && (i.stage ?? 'Pickup') === (b.status === 'Active' ? 'Return' : 'Pickup'),
+        ),
+    ).length,
+    activeRentals: open.filter((b) => b.status === 'Active').length,
+  };
 
   const handleQrSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -116,7 +174,7 @@ export function StaffPortal({ forceDesktopShell = false }: { forceDesktopShell?:
     const match = bookings.find(
       (b) =>
         b.id.toLowerCase().replace(/^#/, '').includes(cleaned) ||
-        b.customerName.toLowerCase().includes(cleaned)
+        b.customerName.toLowerCase().includes(cleaned),
     );
     if (match) {
       setQrOpen(false);
@@ -136,7 +194,7 @@ export function StaffPortal({ forceDesktopShell = false }: { forceDesktopShell?:
       <div
         className={cn(
           'flex flex-col bg-[#F5F7FB]',
-          useDesktopOps ? 'min-h-screen p-6' : 'min-h-screen md:min-h-0 md:h-full'
+          useDesktopOps ? 'min-h-screen p-6' : 'min-h-screen md:min-h-0 md:h-full',
         )}
       >
         <main className={cn('flex-1 overflow-y-auto pb-8', useDesktopOps && 'mx-auto w-full max-w-2xl')}>
@@ -155,6 +213,7 @@ export function StaffPortal({ forceDesktopShell = false }: { forceDesktopShell?:
 
   const content = (
     <>
+      {tab === 'operations' && <Operations today={today} />}
       {tab === 'home' && (
         <div className="space-y-5">
           {!useDesktopOps && (
@@ -170,10 +229,8 @@ export function StaffPortal({ forceDesktopShell = false }: { forceDesktopShell?:
                 MD
               </div>
               <div>
-                <h1 className="text-lg font-extrabold text-[#0B1F4B] sm:text-xl">
-                  Hello, Staff
-                </h1>
-                <p className="text-xs text-[#64748B]">Operations Team · Today, Dec 25, 2026</p>
+                <h1 className="text-lg font-extrabold text-[#0B1F4B] sm:text-xl">Hello, Staff</h1>
+                <p className="text-xs text-[#64748B]">Operations Team · {today}</p>
               </div>
             </div>
             {useDesktopOps && (
@@ -184,6 +241,9 @@ export function StaffPortal({ forceDesktopShell = false }: { forceDesktopShell?:
             )}
           </div>
 
+          <Button variant="outline" onClick={() => setTab('operations')}>
+            Calendar, pricing &amp; operations
+          </Button>
           <div className={cn('grid gap-3', useDesktopOps ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-2')}>
             <Card data-testid="staff-kpi-pickups" className="bg-[#ECFDF5] border-[#D1FAE5] p-4">
               <KeyRound className="h-4.5 w-4.5 text-[#10B981]" />
@@ -228,8 +288,7 @@ export function StaffPortal({ forceDesktopShell = false }: { forceDesktopShell?:
                 subtitle: 'Start 4-step pickup or return check',
                 icon: ClipboardCheck,
                 onClick: () => {
-                  const target =
-                    bookings.find((b) => b.inspectionStatus === 'Pending') ?? bookings[0];
+                  const target = bookings.find((b) => b.inspectionStatus === 'Pending') ?? bookings[0];
                   if (target) setInspectingBooking(target);
                 },
               },
@@ -280,15 +339,100 @@ export function StaffPortal({ forceDesktopShell = false }: { forceDesktopShell?:
               <QrCode className="h-3.5 w-3.5" /> Scan
             </Button>
           </div>
+          <div className="flex flex-wrap gap-2 text-sm">
+            <input
+              type="search"
+              className="min-w-0 flex-auto rounded-xl border bg-white p-3"
+              placeholder="Booking, customer, vehicle or location"
+              aria-label="Search bookings"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <select
+              className="rounded-xl border bg-white p-3"
+              aria-label="Operational plan"
+              value={plan}
+              onChange={(e) => setPlan(e.target.value)}
+            >
+              {[
+                'All plans',
+                'Pickups today',
+                'Returns today',
+                'Current rentals',
+                'Overdue returns',
+                'Upcoming bookings',
+                'Upcoming returns',
+                'Payment due',
+                'No show',
+              ].map((label) => (
+                <option key={label}>{label}</option>
+              ))}
+            </select>
+            <select
+              className="rounded-xl border bg-white p-3"
+              aria-label="Booking status"
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+            >
+              <option value="">All statuses</option>
+              {[...new Set(bookings.map((b) => b.status))].map((label) => (
+                <option key={label}>{label}</option>
+              ))}
+            </select>
+          </div>
+          <div className="flex flex-wrap gap-2 text-sm">
+            <select
+              aria-label="Pickup location"
+              className="max-w-full rounded-lg border p-2"
+              value={locationFilter}
+              onChange={(e) => setLocationFilter(e.target.value)}
+            >
+              <option value="">All locations</option>
+              {[...new Set(bookings.map((b) => b.pickupLocation))].map((v) => (
+                <option key={v}>{v}</option>
+              ))}
+            </select>
+            <label>
+              From{' '}
+              <input
+                type="date"
+                className="rounded-lg border p-2"
+                value={fromDate}
+                onChange={(e) => setFromDate(e.target.value)}
+              />
+            </label>
+            <label>
+              To{' '}
+              <input
+                type="date"
+                className="rounded-lg border p-2"
+                value={toDate}
+                onChange={(e) => setToDate(e.target.value)}
+              />
+            </label>
+            <select
+              aria-label="Payment status"
+              className="rounded-lg border bg-white p-2"
+              value={paymentFilter}
+              onChange={(e) => setPaymentFilter(e.target.value)}
+            >
+              <option value="">All payments</option>
+              {['Paid', 'Partial', 'Unpaid', 'Unverified', 'Void'].map((v) => (
+                <option key={v}>{v}</option>
+              ))}
+            </select>
+          </div>
+          {!visibleBookings.length && <p>No reservations match these filters.</p>}
           <div className={cn('grid gap-3', useDesktopOps ? 'lg:grid-cols-2' : 'grid-cols-1')}>
-            {bookings.map((booking) => (
+            {visibleBookings.map((booking) => (
               <Card key={booking.id} className="p-4 space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="font-mono text-xs font-bold text-[#1D5BFF] tabular-nums">
-                      {booking.id}
-                    </p>
+                    <p className="font-mono text-xs font-bold text-[#1D5BFF] tabular-nums">{booking.id}</p>
                     <h2 className="text-sm font-bold text-[#0F172A]">{booking.vehicleName}</h2>
+                    <p className="text-xs">
+                      {balance(booking).status} · Balance ${balance(booking).due.toFixed(2)}
+                    </p>
                     <p className="text-xs text-[#64748B]">
                       {booking.customerName} · {formatDateCompact(booking.pickupDate)} –{' '}
                       {formatDateCompact(booking.returnDate)}
@@ -297,9 +441,7 @@ export function StaffPortal({ forceDesktopShell = false }: { forceDesktopShell?:
                   <span
                     className={cn(
                       'text-xs font-bold',
-                      booking.inspectionStatus === 'Completed'
-                        ? 'text-[#10B981]'
-                        : 'text-[#F59E0B]'
+                      booking.inspectionStatus === 'Completed' ? 'text-[#10B981]' : 'text-[#F59E0B]',
                     )}
                   >
                     {booking.inspectionStatus === 'Completed'
@@ -308,10 +450,31 @@ export function StaffPortal({ forceDesktopShell = false }: { forceDesktopShell?:
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Button size="sm" onClick={() => setInspectingBooking(booking)}>
+                  <Button
+                    size="sm"
+                    disabled={!['Active', 'Confirmed'].includes(booking.status)}
+                    onClick={() => setInspectingBooking(booking)}
+                  >
                     <ClipboardCheck className="h-3.5 w-3.5" />
-                    {booking.inspectionStatus === 'Completed' ? 'Re-Inspect' : 'Inspect Vehicle'}
+                    {booking.status === 'Active' ? 'Return inspection' : 'Pickup inspection'}
                   </Button>
+                  <span className="self-center whitespace-nowrap text-xs font-semibold">
+                    {booking.status}
+                  </span>
+                  {['Pending', 'Waiting Confirmation', 'Confirmed'].includes(booking.status) && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        updateBookingStatus(
+                          booking.id,
+                          booking.status === 'Confirmed' ? 'Active' : 'Confirmed',
+                        )
+                      }
+                    >
+                      {booking.status === 'Confirmed' ? 'Start rental' : 'Confirm'}
+                    </Button>
+                  )}
                   {booking.status === 'Active' && (
                     <Button
                       variant="outline"
@@ -334,7 +497,9 @@ export function StaffPortal({ forceDesktopShell = false }: { forceDesktopShell?:
       {tab === 'vehicles' && (
         <div className="space-y-4">
           <h1 className="text-lg font-extrabold text-[#0B1F4B]">Fleet Readiness</h1>
-          <div className={cn('grid gap-3', useDesktopOps ? 'md:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1')}>
+          <div
+            className={cn('grid gap-3', useDesktopOps ? 'md:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1')}
+          >
             {vehicles.map((v) => (
               <Card key={v.id} className="flex items-center gap-3 p-3">
                 <VehicleImage
@@ -354,8 +519,8 @@ export function StaffPortal({ forceDesktopShell = false }: { forceDesktopShell?:
                         v.status === 'Available'
                           ? 'text-[#10B981]'
                           : v.status === 'Maintenance'
-                          ? 'text-[#EF4444]'
-                          : 'text-[#1D5BFF]'
+                            ? 'text-[#EF4444]'
+                            : 'text-[#1D5BFF]',
                       )}
                     >
                       {v.status}
@@ -381,21 +546,15 @@ export function StaffPortal({ forceDesktopShell = false }: { forceDesktopShell?:
                 <div className="mt-2 grid grid-cols-3 gap-2 text-[11px] text-[#64748B] tabular-nums">
                   <div>
                     <span className="block font-medium">Registration</span>
-                    <span className="font-semibold text-[#0F172A]">
-                      {v.documents.registrationExpiry}
-                    </span>
+                    <span className="font-semibold text-[#0F172A]">{v.documents.registrationExpiry}</span>
                   </div>
                   <div>
                     <span className="block font-medium">Insurance</span>
-                    <span className="font-semibold text-[#0F172A]">
-                      {v.documents.insuranceExpiry}
-                    </span>
+                    <span className="font-semibold text-[#0F172A]">{v.documents.insuranceExpiry}</span>
                   </div>
                   <div>
                     <span className="block font-medium">Last Service</span>
-                    <span className="font-semibold text-[#0F172A]">
-                      {v.documents.lastServiceDate}
-                    </span>
+                    <span className="font-semibold text-[#0F172A]">{v.documents.lastServiceDate}</span>
                   </div>
                 </div>
               </Card>
@@ -407,6 +566,26 @@ export function StaffPortal({ forceDesktopShell = false }: { forceDesktopShell?:
       {tab === 'more' && (
         <div className="space-y-4">
           <h1 className="text-lg font-extrabold text-[#0B1F4B]">Completed Inspections</h1>
+          <div className="flex flex-wrap gap-2 text-sm">
+            <input
+              type="search"
+              className="min-w-0 rounded-xl border p-3"
+              value={inspectionSearch}
+              onChange={(e) => setInspectionSearch(e.target.value)}
+              placeholder="Search inspections"
+            />
+            <select
+              className="rounded-xl border p-3"
+              aria-label="Inspection type"
+              value={stageFilter}
+              onChange={(e) => setStageFilter(e.target.value)}
+            >
+              <option value="">All types</option>
+              <option>Pickup</option>
+              <option>Return</option>
+            </select>
+            <Button onClick={() => setTab('bookings')}>New inspection</Button>
+          </div>
           {inspections.length === 0 ? (
             <Card className="p-8 text-center">
               <p className="text-sm font-bold text-[#0F172A]">No inspections submitted yet</p>
@@ -414,29 +593,51 @@ export function StaffPortal({ forceDesktopShell = false }: { forceDesktopShell?:
                 Complete a pickup inspection to log mileage, fuel level, and condition photos.
               </p>
               {bookings[0] && (
-                <Button
-                  size="sm"
-                  className="mt-4"
-                  onClick={() => setInspectingBooking(bookings[0])}
-                >
+                <Button size="sm" className="mt-4" onClick={() => setInspectingBooking(bookings[0])}>
                   Start Inspection
                 </Button>
               )}
             </Card>
           ) : (
-            inspections.map((ins) => (
-              <Card key={ins.id} className="p-4 space-y-1.5 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono font-bold text-[#1D5BFF]">{ins.bookingId}</span>
-                  <span className="font-bold text-[#10B981]">{ins.condition}</span>
-                </div>
-                <p className="text-[#334155] tabular-nums">
-                  {formatMileage(ins.mileage)} · Fuel {ins.fuelLevel}% · Inspector:{' '}
-                  {ins.inspectorName}
-                </p>
-                {ins.notes && <p className="text-[#64748B]">{ins.notes}</p>}
-              </Card>
-            ))
+            inspections
+              .filter(
+                (i) =>
+                  (!stageFilter || (i.stage ?? 'Pickup') === stageFilter) &&
+                  [
+                    i.bookingId,
+                    i.notes,
+                    i.inspectorName,
+                    i.condition,
+                    vehicles.find((v) => v.id === i.vehicleId)?.name,
+                  ]
+                    .join(' ')
+                    .toLowerCase()
+                    .includes(inspectionSearch.trim().toLowerCase()),
+              )
+              .map((ins) => (
+                <Card key={ins.id} className="p-4 space-y-1.5 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono font-bold text-[#1D5BFF]">
+                      {ins.bookingId} · {ins.stage ?? 'Pickup'}
+                    </span>
+                    <span className="font-bold text-[#10B981]">{ins.condition}</span>
+                  </div>
+                  <p className="text-[#334155] tabular-nums">
+                    {formatMileage(ins.mileage)} · Fuel {ins.fuelLevel}% · Inspector: {ins.inspectorName}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {ins.photos.map((src, i) => (
+                      <img
+                        key={i}
+                        className="h-28 rounded-lg"
+                        alt={(ins.stage ?? 'Pickup') + ' inspection ' + (i + 1)}
+                        src={src}
+                      />
+                    ))}
+                  </div>
+                  {ins.notes && <p className="text-[#64748B]">{ins.notes}</p>}
+                </Card>
+              ))
           )}
         </div>
       )}
@@ -450,11 +651,45 @@ export function StaffPortal({ forceDesktopShell = false }: { forceDesktopShell?:
           <StaffSidebarBrand />
           <SidebarContent>
             <SidebarGroup label="Daily Operations">
-              <SidebarMenuButton icon={Home} label="Dashboard" active={tab === 'home'} onClick={() => setTab('home')} />
-              <SidebarMenuButton icon={CalendarCheck} label="Bookings" active={tab === 'bookings'} badge={bookings.length} onClick={() => setTab('bookings')} />
-              <SidebarMenuButton icon={Car} label="Fleet Readiness" active={tab === 'vehicles'} badge={vehicles.length} onClick={() => setTab('vehicles')} />
-              <SidebarMenuButton icon={FileText} label="Vehicle Documents" active={tab === 'documents'} onClick={() => setTab('documents')} />
-              <SidebarMenuButton icon={ClipboardCheck} label="Inspections Log" active={tab === 'more'} badge={inspections.length} onClick={() => setTab('more')} />
+              <SidebarMenuButton
+                icon={Home}
+                label="Dashboard"
+                active={tab === 'home'}
+                onClick={() => setTab('home')}
+              />
+              <SidebarMenuButton
+                icon={CalendarCheck}
+                label="Bookings"
+                active={tab === 'bookings'}
+                badge={bookings.length}
+                onClick={() => setTab('bookings')}
+              />
+              <SidebarMenuButton
+                icon={Clock}
+                label="Rental operations"
+                active={tab === 'operations'}
+                onClick={() => setTab('operations')}
+              />
+              <SidebarMenuButton
+                icon={Car}
+                label="Fleet Readiness"
+                active={tab === 'vehicles'}
+                badge={vehicles.length}
+                onClick={() => setTab('vehicles')}
+              />
+              <SidebarMenuButton
+                icon={FileText}
+                label="Vehicle Documents"
+                active={tab === 'documents'}
+                onClick={() => setTab('documents')}
+              />
+              <SidebarMenuButton
+                icon={ClipboardCheck}
+                label="Inspections Log"
+                active={tab === 'more'}
+                badge={inspections.length}
+                onClick={() => setTab('more')}
+              />
             </SidebarGroup>
           </SidebarContent>
           <StaffSidebarLinks />
@@ -499,7 +734,9 @@ export function StaffPortal({ forceDesktopShell = false }: { forceDesktopShell?:
                 className="pl-10"
               />
             </div>
-            <Button type="submit" className="w-full">Open Inspection</Button>
+            <Button type="submit" className="w-full">
+              Open Inspection
+            </Button>
           </form>
         </Modal>
 
@@ -533,7 +770,7 @@ export function StaffPortal({ forceDesktopShell = false }: { forceDesktopShell?:
                 onClick={() => setTab(item.id)}
                 className={cn(
                   'relative flex h-full flex-col items-center justify-center gap-1',
-                  active ? 'text-[#1D5BFF]' : 'text-[#64748B]'
+                  active ? 'text-[#1D5BFF]' : 'text-[#64748B]',
                 )}
               >
                 {active && (
@@ -564,7 +801,7 @@ export function StaffPortal({ forceDesktopShell = false }: { forceDesktopShell?:
             onClick={() => setTab('vehicles')}
             className={cn(
               'relative flex h-full flex-col items-center justify-center gap-1',
-              tab === 'vehicles' ? 'text-[#1D5BFF]' : 'text-[#64748B]'
+              tab === 'vehicles' ? 'text-[#1D5BFF]' : 'text-[#64748B]',
             )}
           >
             {tab === 'vehicles' && (
@@ -582,7 +819,7 @@ export function StaffPortal({ forceDesktopShell = false }: { forceDesktopShell?:
             onClick={() => setTab('more')}
             className={cn(
               'relative flex h-full flex-col items-center justify-center gap-1',
-              tab === 'more' || tab === 'documents' ? 'text-[#1D5BFF]' : 'text-[#64748B]'
+              tab === 'more' || tab === 'documents' ? 'text-[#1D5BFF]' : 'text-[#64748B]',
             )}
           >
             {(tab === 'more' || tab === 'documents') && (
@@ -619,7 +856,9 @@ export function StaffPortal({ forceDesktopShell = false }: { forceDesktopShell?:
               className="pl-10"
             />
           </div>
-          <Button type="submit" className="w-full">Open Inspection</Button>
+          <Button type="submit" className="w-full">
+            Open Inspection
+          </Button>
         </form>
       </Modal>
 

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   calculateDaysBetween,
+  hasReservation,
   calculateRentalPrice,
   computeAdminKpis,
   computeStaffKpis,
@@ -24,13 +25,7 @@ test('default 7-day Nissan Altima rental matches mockup total ($309.68 + $46.45 
 });
 
 test('selecting add-ons dynamically recalculates subtotal, tax, and total', () => {
-  const breakdown = calculateRentalPrice(
-    309.68,
-    7,
-    ['full_insurance', 'gps_nav'],
-    SEED_ADD_ONS,
-    0.15
-  );
+  const breakdown = calculateRentalPrice(309.68, 7, ['full_insurance', 'gps_nav'], SEED_ADD_ONS, 0.15);
   assert.equal(breakdown.addOnsAmount, 68);
   assert.equal(breakdown.subtotal, 377.68);
   assert.equal(breakdown.taxAmount, 56.65);
@@ -41,15 +36,15 @@ test('KPIs increment dynamically when a new customer booking is added', () => {
   const initialStaff = computeStaffKpis(SEED_BOOKINGS, []);
   const initialAdmin = computeAdminKpis(SEED_BOOKINGS, SEED_VEHICLES);
 
-  assert.equal(initialStaff.pickups, 8);
-  assert.equal(initialStaff.returns, 6);
-  assert.equal(initialStaff.pending, 3);
-  assert.equal(initialStaff.activeRentals, 12);
+  assert.equal(initialStaff.pickups, 1);
+  assert.equal(initialStaff.returns, 0);
+  assert.equal(initialStaff.pending, 1);
+  assert.equal(initialStaff.activeRentals, 0);
 
-  assert.equal(initialAdmin.totalRevenue, 24860);
-  assert.equal(initialAdmin.totalBookings, 132);
-  assert.equal(initialAdmin.activeRentals, 38);
-  assert.equal(initialAdmin.availableVehicles, 24);
+  assert.equal(initialAdmin.totalRevenue, 0);
+  assert.equal(initialAdmin.totalBookings, 1);
+  assert.equal(initialAdmin.activeRentals, 0);
+  assert.equal(initialAdmin.availableVehicles, 7);
 
   const newBooking: Booking = {
     ...SEED_BOOKINGS[0],
@@ -65,13 +60,13 @@ test('KPIs increment dynamically when a new customer booking is added', () => {
   const updatedStaff = computeStaffKpis([newBooking, ...SEED_BOOKINGS], []);
   const updatedAdmin = computeAdminKpis([newBooking, ...SEED_BOOKINGS], SEED_VEHICLES);
 
-  assert.equal(updatedStaff.pickups, 9);
-  assert.equal(updatedStaff.pending, 4);
-  assert.equal(updatedStaff.activeRentals, 13);
+  assert.equal(updatedStaff.pickups, 2);
+  assert.equal(updatedStaff.pending, 2);
+  assert.equal(updatedStaff.activeRentals, 0);
 
-  assert.equal(updatedAdmin.totalBookings, 133);
-  assert.equal(updatedAdmin.activeRentals, 39);
-  assert.equal(updatedAdmin.totalRevenue, 25376.35);
+  assert.equal(updatedAdmin.totalBookings, 2);
+  assert.equal(updatedAdmin.activeRentals, 0);
+  assert.equal(updatedAdmin.totalRevenue, 0);
 });
 
 test('filterAndSortVehicles handles category, search, maxPrice, and sorting', () => {
@@ -108,4 +103,39 @@ test('generateBookingIcs produces valid iCalendar payload', () => {
   assert.ok(ics.includes('#YP-4278'));
   assert.ok(ics.includes('Nissan Altima'));
   assert.ok(ics.includes('END:VCALENDAR'));
+});
+
+test('daily quotes use the configured day rate, weekly extras and tax', () => {
+  const days = calculateDaysBetween('2027-02-05', '2027-02-07');
+  const quote = calculateRentalPrice(630, days, ['child_seat'], SEED_ADD_ONS, 0.1, 100);
+  assert.equal(quote.baseAmount, 200);
+  assert.equal(quote.totalAmount, 246.4);
+  assert.equal(calculateRentalPrice(630, 7, [], [], 0, 100).totalAmount, 630);
+});
+
+test('reservations block overlapping days but permit handover on the return date', () => {
+  const [booking] = SEED_BOOKINGS;
+  assert.ok(hasReservation([booking], booking.vehicleId, '2027-01-09', '2027-01-11'));
+  assert.ok(!hasReservation([booking], booking.vehicleId, '2027-01-17', '2027-01-19'));
+  assert.ok(
+    !hasReservation([{ ...booking, status: 'Cancelled' }], booking.vehicleId, '2027-01-11', '2027-01-12'),
+  );
+});
+
+test('dashboard uses net payments and excludes security deposits and unpaid totals', () => {
+  const entry = { id: 'p', reference: 'ref', at: new Date().toISOString(), method: 'Cash' };
+  const b: Booking = {
+    ...SEED_BOOKINGS[0],
+    status: 'Active',
+    payments: [
+      { ...entry, kind: 'Payment', amount: 70 },
+      { ...entry, id: 'r', kind: 'Refund', amount: 20 },
+      { ...entry, id: 'd', kind: 'Deposit', amount: 100 },
+    ],
+  };
+  const stats = computeAdminKpis([b], SEED_VEHICLES);
+  assert.equal(stats.totalRevenue, 50);
+  assert.equal(stats.activeRentals, 1);
+  assert.equal(stats.availableVehicles, SEED_VEHICLES.length - 1);
+  assert.equal(computeAdminKpis([], []).totalBookings, 0);
 });

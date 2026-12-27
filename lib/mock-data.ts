@@ -487,7 +487,7 @@ export const SEED_SETTINGS: AppSettings = {
   supportEmail: 'support@ypautorental.com',
   supportPhone: '+1 (305) 555-0100',
   taxRatePercent: 15,
-  minimumRentalDays: 7,
+  minimumRentalDays: 1,
   primaryBranch: 'Miami International Airport Hub',
   autoAssignStaff: true,
   smsNotifications: true,

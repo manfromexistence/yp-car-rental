@@ -13,10 +13,12 @@ import { cn, formatCurrency, formatDateShort } from '@/lib/utils';
 import type { Vehicle } from '@/lib/types';
 
 export function CustomerHomeView({
+  preview = false,
   onSearch,
   onSelectVehicle,
   onOpenNotifications,
 }: {
+  preview?: boolean;
   onSearch: () => void;
   onSelectVehicle: (vehicle: Vehicle) => void;
   onOpenNotifications: () => void;
@@ -52,7 +54,7 @@ export function CustomerHomeView({
         <div className="space-y-4">
           <div>
             <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-[#0B1F4B]">
-              Hello, {firstName}
+              {preview ? 'Welcome to YP' : `Hello, ${firstName}`}
             </h1>
             <p className="mt-1 text-sm text-[#64748B]">Find your perfect ride</p>
           </div>

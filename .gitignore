@@ -1,7 +1,10 @@
 node_modules/
 .next/
+.next-test*/
 coverage/
+.yp-data/
 .DS_Store
 *.log
 .env*
 !.env.example
+.next-preview/

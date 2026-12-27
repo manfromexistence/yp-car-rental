@@ -1,5 +1,5 @@
-import { YpAppEntry } from '@/components/shell/YpAppEntry';
+import { OverviewView } from "./_views/overview-view";
 
-export default function AdminPage() {
-  return <YpAppEntry forcedRole="admin" />;
+export default function AdminOverviewPage() {
+  return <OverviewView />;
 }

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { CalendarPlus, Check, RotateCcw, Send, ShieldCheck, Upload } from 'lucide-react';
+import {balance} from '@/lib/operations';
 import { useAppStore } from '@/store/useAppStore';
 import { downloadBookingIcs } from '@/lib/ics';
 import { Button, Card, Input, Label } from '@/components/ui/primitives';
@@ -98,7 +99,7 @@ export function CustomerBookingsTab({ onBrowse }: { onBrowse: () => void }) {
 
               <div className="flex items-center justify-between border-t border-[#E6ECF5] pt-3">
                 <p className="text-sm font-extrabold text-[#0B1F4B] tabular-nums">
-                  {formatCurrency(booking.totalAmount)}
+                  {formatCurrency(booking.totalAmount)} · {balance(booking).status}<br/>Balance {formatCurrency(balance(booking).due)}
                 </p>
                 <Button
                   variant="outline"
