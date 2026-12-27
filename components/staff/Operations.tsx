@@ -49,7 +49,12 @@ export function Operations({ today }: { today: string }) {
   const active = bookings.filter((b) => !['Failed', 'Cancelled'].includes(b.status));
   return (
     <section className="min-w-0 space-y-4 text-sm text-slate-800">
-      <h1 className="text-xl font-bold">Rental operations</h1>
+      <div>
+        <h1 className="text-xl font-bold">Rental Operations</h1>
+        <p className="mt-1 text-sm text-slate-500">
+          Pricing, coupons, blocked dates and inspections — manage every rental operation in one place.
+        </p>
+      </div>
       <div className="flex flex-wrap gap-2">
         <select
           className={field}

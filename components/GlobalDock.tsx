@@ -3,30 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Dock, DockIcon } from "@/components/ui/dock";
-import {
-  Globe,
-  Home,
-  LayoutDashboard,
-  Palette,
-  ShoppingBag,
-  Sparkles,
-  UserCog,
-  Wand2,
-} from "lucide-react";
-
-const installed = new Set(process.env.NEXT_PUBLIC_DOCK_SANDBOXES?.split(","));
-const routes = [
-  { href: "/", label: "Home", icon: Home },
-  { href: "/cms", label: "Visual CMS", icon: Globe },
-  { optional: true, href: "/spylt-recreate", label: "Spylt", icon: Sparkles },
-  { href: "/heath", label: "Health (Vitalis)", icon: Wand2 },
-  { optional: true, href: "/mono", label: "Mono", icon: ShoppingBag },
-  { optional: true, href: "/theme", label: "Tweakcn Theme", icon: Palette },
-  { href: "/admin", label: "YP Admin", icon: LayoutDashboard },
-  { optional: true, href: "/admin2", label: "Admin2", icon: UserCog },
-  { optional: true, href: "/admin3", label: "Admin3 (Studio)", icon: UserCog },
-].filter(route => !route.optional || installed.has(route.href));
+import { LayoutDashboard } from "lucide-react";
 
 /** Routes where the dock is hidden by default for a production-ready client view. */
 function normalizePath(pathname: string): string {
@@ -88,31 +65,18 @@ export default function GlobalDock() {
 
   return (
     <div
-      className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 text-foreground"
+      className="fixed right-3 bottom-[calc(88px+env(safe-area-inset-bottom,0px))] z-50 md:right-auto md:bottom-4 md:left-1/2 md:-translate-x-1/2"
       data-dev-dock="true"
-      title="Dev dock — press Ctrl+Shift+D to toggle"
     >
-      <Dock className="max-[520px]:max-w-[calc(100vw-1rem)] max-[520px]:justify-start max-[520px]:overflow-x-auto max-[520px]:gap-1">
-        {routes.map((r) => {
-          const Icon = r.icon;
-          const active = normalizePath(pathname) === r.href ||
-            (r.href === "/heath" && normalizePath(pathname) === "/health") ||
-            (r.href === "/admin" && pathname.startsWith("/admin/"));
-          return (
-            <DockIcon key={r.href} className="shrink-0">
-              <Link
-                href={r.href}
-                aria-label={r.label}
-                title={r.label}
-                aria-current={active ? "page" : undefined}
-                className={active ? "text-[#1D5BFF]" : undefined}
-              >
-                <Icon className="h-full w-full" />
-              </Link>
-            </DockIcon>
-          );
-        })}
-      </Dock>
+      <Link
+        href="/admin"
+        aria-label="Open Admin Panel"
+        title="Open Admin Panel"
+        className="inline-flex h-10 items-center gap-2 rounded-full border border-white/15 bg-[#0B1F4B] px-3.5 text-xs font-semibold text-white shadow-[0_10px_30px_rgba(11,31,75,0.35)] transition-transform hover:scale-[1.03] active:scale-95 md:h-12 md:px-5 md:text-sm"
+      >
+        <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
+        Admin
+      </Link>
     </div>
   );
 }

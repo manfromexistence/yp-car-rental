@@ -1,4 +1,3 @@
-import { requireRole } from "@/lib/require-role";
 import type { Metadata } from "next";
 import { CmsApp } from "@/components/cms/CmsApp";
 
@@ -10,6 +9,6 @@ export const metadata: Metadata = {
 };
 
 export default async function CmsPage() {
-  await requireRole("admin");
+  // CMS access is temporarily open without authentication (see lib/rental-access.ts).
   return <CmsApp />;
 }

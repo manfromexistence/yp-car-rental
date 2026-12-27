@@ -17,7 +17,9 @@ import {
   Car,
   CircleCheck,
   DollarSign,
+  Globe,
   MapPin,
+  Plus,
 } from "lucide-react";
 
 import {
@@ -83,11 +85,25 @@ export function OverviewView() {
         description="YP Auto Rental Miami operations — live revenue, bookings, fleet and customer pulse."
       >
         <Link
-          href="/admin/bookings"
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#0B1F4B] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#122D69]"
+          href="/admin/fleet"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#0B1F4B] px-3 text-xs font-semibold whitespace-nowrap text-white transition-colors hover:bg-[#122D69]"
         >
-          Manage Bookings
-          <ArrowRight className="size-3.5" />
+          <Plus className="size-3.5" />
+          New Booking (POS)
+        </Link>
+        <Link
+          href="/admin/gps"
+          className="border-border bg-background hover:bg-muted inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold whitespace-nowrap transition-colors"
+        >
+          <MapPin className="size-3.5" />
+          Open GPS
+        </Link>
+        <Link
+          href="/cms"
+          className="border-border bg-background hover:bg-muted inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold whitespace-nowrap transition-colors"
+        >
+          <Globe className="size-3.5" />
+          Edit Website (CMS)
         </Link>
       </PageHeader>
 

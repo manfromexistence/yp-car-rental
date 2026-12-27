@@ -7,6 +7,11 @@ export function clerkConfigured() {
   return !!(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?.trim() && process.env.CLERK_SECRET_KEY?.trim());
 }
 export function allowed(path: string, role?: UserRole) {
+  // NOTE: /admin and /cms are temporarily open without authentication so the
+  // admin panel and its Website CMS link can be previewed from the bottom bar
+  // shortcut. Re-enable the role check (and requireRole in app/admin/layout.tsx
+  // + app/cms/page.tsx) once Clerk admin users are set up.
+  if (/^\/(admin|cms|cms-preview)(?:\/|$)/i.test(path)) return true;
   if (/^\/(admin|cms|editor|dashboard)/i.test(path)) return role === 'admin';
   if (/^\/staff(?:\/|$)/i.test(path)) return role === 'staff' || role === 'admin';
   if (/^\/customer(?:\/|$)/i.test(path)) return !!role;

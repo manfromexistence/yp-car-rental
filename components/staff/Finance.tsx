@@ -12,7 +12,12 @@ export function Zoho() {
   const [query, setQuery] = useState(''),
     [data, setData] = useState<{ mode: string; rows: Invoice[]; more: boolean; error?: string }>();
   const bookings = useAppStore((s) => s.bookings);
+  const authed = useAppStore((s) => s.isAuthenticated);
   useEffect(() => {
+    if (!authed) {
+      setData({ mode: 'disconnected', rows: [], more: false });
+      return;
+    }
     const controller = new AbortController();
     setData(undefined);
     fetch('/api/zoho/?page=' + page + '&fixture=' + Number(fixture), {
@@ -28,7 +33,7 @@ export function Zoho() {
           setData({ mode: 'error', error: 'Unable to reach Zoho.', rows: [], more: false });
       });
     return () => controller.abort();
-  }, [fixture, page, refresh]);
+  }, [fixture, page, refresh, authed]);
   return (
     <section className="space-y-3">
       <div className="flex flex-wrap items-center gap-3">

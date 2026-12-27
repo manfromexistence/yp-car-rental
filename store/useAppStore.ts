@@ -64,6 +64,22 @@ interface AppState {
   updateProfile: (patch: Partial<UserProfile>) => void;
   updateSearchCriteria: (patch: Partial<SearchCriteria>) => void;
   toggleFavorite: (vehicleId: string) => void;
+  createLocalBooking: (input: {
+    vehicle: Vehicle;
+    pickupLocation: string;
+    returnLocation: string;
+    pickupDate: string;
+    returnDate: string;
+    pickupTime: string;
+    returnTime: string;
+    days: number;
+    addOnIds: string[];
+    baseAmount: number;
+    addOnsAmount: number;
+    taxAmount: number;
+    totalAmount: number;
+    paymentMethod: import('@/lib/types').PaymentMethodId;
+  }) => Booking;
   updateBookingStatus: (bookingId: string, status: BookingStatus) => void;
   assignStaffToBooking: (bookingId: string, staffName: string) => void;
   signBookingContract: (bookingId: string, signatureDataUrl: string) => void;
@@ -180,6 +196,62 @@ export const useAppStore = create<AppState>()((set, get) => ({
       payload: { favorites },
       silent: true,
     });
+  },
+
+  createLocalBooking: (input) => {
+    const state = get();
+    const number = 4278 + state.bookings.length;
+    const id = `#YP-${number}`;
+    const now = new Date().toISOString();
+    const booking: Booking = {
+      id,
+      vehicleId: input.vehicle.id,
+      vehicleName: input.vehicle.name,
+      customerId: state.profile.email || 'guest',
+      customerName: state.profile.fullName || 'Guest',
+      customerEmail: state.profile.email || '',
+      pickupLocation: input.pickupLocation,
+      returnLocation: input.returnLocation,
+      pickupDate: input.pickupDate,
+      returnDate: input.returnDate,
+      pickupTime: input.pickupTime,
+      returnTime: input.returnTime,
+      days: input.days,
+      addOnIds: input.addOnIds,
+      baseAmount: input.baseAmount,
+      addOnsAmount: input.addOnsAmount,
+      taxAmount: input.taxAmount,
+      totalAmount: input.totalAmount,
+      paymentMethod: input.paymentMethod,
+      status: 'Confirmed',
+      inspectionStatus: 'Pending',
+      createdAt: now,
+      payments: [
+        {
+          id: `pay-${Date.now()}`,
+          at: now,
+          kind: 'Payment',
+          amount: input.totalAmount,
+          reference: `YP-PAY-${number}`,
+          method: input.paymentMethod,
+        },
+      ],
+    };
+    set({
+      bookings: [booking, ...state.bookings],
+      notifications: [
+        {
+          id: `ntf-bkg-${Date.now()}`,
+          title: `Booking confirmed · ${id}`,
+          detail: `${input.vehicle.name} · ${input.pickupDate} → ${input.returnDate}`,
+          timestamp: 'Just now',
+          read: false,
+          role: 'all',
+        },
+        ...state.notifications,
+      ],
+    });
+    return booking;
   },
 
   updateBookingStatus: (bookingId, status) => {

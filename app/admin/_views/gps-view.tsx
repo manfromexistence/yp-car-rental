@@ -111,7 +111,7 @@ export function GpsView() {
     <div className="@container/main flex flex-col gap-4 md:gap-6">
       <PageHeader
         title="GPS Tracking"
-        description="Live fleet telemetry across Miami-Dade — select any vehicle to inspect speed, heading and last ping."
+        description="Live unit telemetry, speed, location & parking status across Miami — select any vehicle to inspect heading and last ping."
       >
         <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-500/10 px-3 text-xs font-semibold text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-300">
           <span className="relative flex size-2">

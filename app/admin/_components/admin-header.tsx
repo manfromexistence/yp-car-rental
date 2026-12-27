@@ -6,13 +6,12 @@ import { ExternalLink } from "lucide-react";
 
 import { Separator } from "@admin3/components/ui/separator";
 import { SidebarTrigger } from "@admin3/components/ui/sidebar";
-import { ThemeSwitcher } from "@admin3/app/(main)/dashboard/_components/header/theme-switcher";
 
 const PAGE_TITLES: Record<string, string> = {
   "/admin": "Overview",
-  "/admin/operations":"Rental operations",
+  "/admin/operations": "Rental Operations",
   "/admin/bookings": "Bookings",
-  "/admin/fleet": "Fleet / Vehicles",
+  "/admin/fleet": "Fleet / POS Desk",
   "/admin/invoices": "Invoices",
   "/admin/customers": "Customers",
   "/admin/staff": "Staff",
@@ -35,7 +34,7 @@ export function AdminHeader() {
   const title = getPageTitle(pathname);
 
   return (
-    <header className="bg-background/80 sticky top-0 z-40 flex h-12 shrink-0 items-center gap-2 border-b backdrop-blur-md">
+    <header className="bg-background/80 sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 border-b backdrop-blur-md">
       <div className="flex w-full items-center justify-between gap-3 px-4 lg:px-6">
         <div className="flex min-w-0 items-center gap-1.5 lg:gap-2">
           <SidebarTrigger className="-ml-1" />
@@ -60,7 +59,6 @@ export function AdminHeader() {
             <ExternalLink className="size-3.5" />
             View Site
           </Link>
-          <ThemeSwitcher />
           <span
             aria-hidden="true"
             className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#0B1F4B]"

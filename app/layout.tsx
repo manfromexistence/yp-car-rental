@@ -2,6 +2,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
+import './mobile-app.css';
 import { AppProviders } from '@/components/providers/AppProviders';
 import { cn } from "@/lib/utils";
 import GlobalDock from "@/components/GlobalDock";

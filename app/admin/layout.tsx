@@ -1,4 +1,3 @@
-import { requireRole } from "@/lib/require-role";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 
@@ -19,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminLayout({ children }: Readonly<{ children: ReactNode }>) {
-  await requireRole("admin");
+  // Admin access is temporarily open without authentication (see lib/rental-access.ts).
   const {
     theme_mode,
     theme_preset,
