@@ -1,4 +1,5 @@
 import React from "react";
+import { BrandCopy, BrandCta } from "../Brand";
 
 export function Hero() {
   return (
@@ -24,7 +25,7 @@ export function Hero() {
             <div className="buttons">
               <a data-w-id="df12e67a-1ff7-629b-9229-95f3476a0de6" href="#pricing" className="button w-inline-block">
                 <div className="button-area">
-                  <p className="button-text">Get Vitalis App</p>
+                  <p className="button-text"><BrandCta /></p>
                 <div className="button-icon-wrapper">
                   <img src="/vitalis/assets/6704dc194e4c7523ed29dfdd_Right_Icon.svg" loading="lazy" alt="" className="button-right-icon"/>
                   <img src="/vitalis/assets/6704dc194e4c7523ed29dfdd_Right_Icon.svg" loading="lazy" alt="" className="button-right-icon-hover"/>
@@ -70,7 +71,7 @@ export function Hero() {
               <img src="/vitalis/assets/6706086685f16a427e1f0058_Group_34616.svg" loading="lazy" alt="" className="star-icon"/>
             </div>
             <h4 className="heading-4">Clinically transformative</h4>
-            <p className="body-text-16">Vitalis completely changed how I track recovery, HRV, and sleep architecture every single day.</p>
+            <p className="body-text-16"><BrandCopy>Vitalis completely changed how I track recovery, HRV, and sleep architecture every single day.</BrandCopy></p>
             <div className="line">
             </div>
             <p className="trustpilot-reviewer-name">Dr. Elena Vance, MD</p>

@@ -1,5 +1,5 @@
 import React from "react";
-import Link from "next/link";
+import { BrandLogo, BrandText } from "../Brand";
 
 export function Footer() {
   return (
@@ -8,13 +8,13 @@ export function Footer() {
         <div data-w-id="6c26764e-d32e-87d4-e857-f362208b64ca" className="footer-content-wrapper">
           <div className="footer-top">
             <div className="footer-widget-1">
-              <Link href="/" aria-label="Vitalis home" className="logo w-inline-block">
-                <span className="brand-lockup">
-                  <img loading="lazy" src="/vitalis/assets/vitalis-mark.svg" alt="" width={18} height={30} className="logo-mark"/>
-                  <span className="brand-name">Vitalis</span>
-                </span>
-              </Link>
-              <p className="body-text-16">Empowering you to master your biomarkers, optimize sleep architecture, and extend your health span.</p>
+              <BrandLogo className="logo" />
+              <p className="body-text-16">
+                <BrandText
+                  yp="One app. Three roles. Complete car rental management for customers, staff, and admin."
+                  template="Empowering you to master your biomarkers, optimize sleep architecture, and extend your health span."
+                />
+              </p>
             </div>
             <div className="footer-items-wrapper">
               <div className="footer-widget-2">
@@ -51,8 +51,12 @@ export function Footer() {
               </div>
             </div>
           </div>
-          <p className="body-text-16 medium">© Copyright 2026, All Rights Reserved by Vitalis Health Inc.
-        </p>
+          <p className="body-text-16 medium">
+            <BrandText
+              yp="© Copyright 2026, All Rights Reserved by YP Auto Rental LLC."
+              template="© Copyright 2026, All Rights Reserved by Vitalis Health Inc."
+            />
+          </p>
       </div>
     </div>
     </section>

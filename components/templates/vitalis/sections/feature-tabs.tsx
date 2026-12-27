@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { BrandCopy } from "../Brand";
 
 export function FeatureTabs() {
   const [activeTab, setActiveTab] = React.useState("Tab 1");
@@ -26,7 +27,7 @@ export function FeatureTabs() {
                 <img loading="lazy" src="/vitalis/assets/67062a3f366fbbc084f436a2_Tab_Icon_1.svg" alt="" className="tab-icon"/>
                 <div className="tab-heading">
                   <h6 className="tab-title">Circadian Alignment</h6>
-                  <p className="body-text-16">Vitalis maps your optimal sleep and light exposure windows to optimize melatonin and cortisol rhythms.</p>
+                  <p className="body-text-16"><BrandCopy>Vitalis maps your optimal sleep and light exposure windows to optimize melatonin and cortisol rhythms.</BrandCopy></p>
                 </div>
               </a>
               <a onClick={() => setActiveTab("Tab 2")} data-w-tab="Tab 2" className={`feature-tab-item w-inline-block w-tab-link cursor-pointer ${activeTab === "Tab 2" ? "w--current" : ""}`}>

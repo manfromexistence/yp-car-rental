@@ -1,4 +1,5 @@
 import React from "react";
+import { BrandCopy } from "../Brand";
 
 export function FeatureOne() {
   return (
@@ -7,7 +8,7 @@ export function FeatureOne() {
         <div className="content-wrapper feature-1">
           <div className="feature-1-title">
             <div className="headline">
-              <p className="label">VITALIS PLATFORM</p>
+              <p className="label"><BrandCopy>VITALIS PLATFORM</BrandCopy></p>
               <h2 className="heading-2">Master Your Health Span Architecture</h2>
             </div>
             <p className="body-text-16 width-530px">Comprehensive cellular, metabolic, and autonomic telemetry synthesized into simple daily longevity protocols.</p>

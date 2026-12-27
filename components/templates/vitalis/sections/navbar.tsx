@@ -1,11 +1,10 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { BrandLogo, useTemplateBrand } from "../Brand";
 
 export function Navbar() {
-  const isHome = usePathname() === "/";
+  const brand = useTemplateBrand();
   const [navDropdownOpen, setNavDropdownOpen] = React.useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
@@ -15,21 +14,7 @@ export function Navbar() {
         <div data-animation="default" data-collapse="medium" data-duration="400" data-easing="ease" data-easing2="ease" role="banner" className="navbar w-nav">
           <div className="nav-container position-relative">
             <div className="navbar-wrapper">
-              <Link href="/" aria-label={isHome ? "YP Auto Rental home" : "Vitalis home"} className="navbar-brand w-nav-brand w--current">
-                <span className="brand-lockup">
-                  {isHome ? (
-                    <>
-                      <span aria-hidden="true" className="yp-header-mark">YP</span>
-                      <span className="brand-name" style={{fontSize: "clamp(14px, 1.6vw, 18px)", whiteSpace: "nowrap"}}>YP Auto Rental</span>
-                    </>
-                  ) : (
-                    <>
-                      <img loading="lazy" src="/vitalis/assets/vitalis-mark.svg" alt="" width={18} height={30} className="logo-mark"/>
-                      <span className="brand-name">Vitalis</span>
-                    </>
-                  )}
-                </span>
-              </Link>
+              <BrandLogo className="navbar-brand w-nav-brand w--current" />
               <nav role="navigation" className={`nav-menu-wrapper w-nav-menu ${mobileMenuOpen ? "w--open" : ""}`} style={mobileMenuOpen ? { display: "block" } : undefined}>
                 <ul role="list" className="nav-menu w-list-unstyled">
                   <li>
@@ -44,7 +29,7 @@ export function Navbar() {
                   <li className="mobile-margin-top-10">
                     <a data-w-id="df12e67a-1ff7-629b-9229-95f3476a0de6" href="#pricing" className="button w-inline-block">
                       <div className="button-area">
-                        <p className="button-text">{isHome ? "Get YP App" : "Get Vitalis App"}</p>
+                        <p className="button-text">{brand.cta}</p>
                       <div className="button-icon-wrapper">
                         <img src="/vitalis/assets/6704dc194e4c7523ed29dfdd_Right_Icon.svg" loading="lazy" alt="" className="button-right-icon"/>
                         <img src="/vitalis/assets/6704dc194e4c7523ed29dfdd_Right_Icon.svg" loading="lazy" alt="" className="button-right-icon-hover"/>
@@ -57,7 +42,7 @@ export function Navbar() {
             <div className="navbar-button">
               <a data-w-id="df12e67a-1ff7-629b-9229-95f3476a0de6" href="#pricing" className="button w-inline-block">
                 <div className="button-area">
-                  <p className="button-text">{isHome ? "Get YP App" : "Get Vitalis App"}</p>
+                  <p className="button-text">{brand.cta}</p>
                 <div className="button-icon-wrapper">
                   <img src="/vitalis/assets/6704dc194e4c7523ed29dfdd_Right_Icon.svg" loading="lazy" alt="" className="button-right-icon"/>
                   <img src="/vitalis/assets/6704dc194e4c7523ed29dfdd_Right_Icon.svg" loading="lazy" alt="" className="button-right-icon-hover"/>

@@ -1,4 +1,5 @@
 import React from "react";
+import { BrandCopy } from "../Brand";
 
 export function Numbers() {
   return (
@@ -9,7 +10,7 @@ export function Numbers() {
             <div className="title">
               <div className="headline">
                 <p className="label">CLINICAL IMPACT</p>
-                <h3 className="heading-3">How Vitalis Has Helped Thousands Extend Health Span</h3>
+                <h3 className="heading-3"><BrandCopy>How Vitalis Has Helped Thousands Extend Health Span</BrandCopy></h3>
               </div>
               <p className="body-text-16">Join a global community optimizing cellular longevity, cardiovascular resilience, and metabolic vitality with continuous biomarker telemetry.</p>
             </div>

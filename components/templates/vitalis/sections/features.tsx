@@ -1,4 +1,5 @@
 import React from "react";
+import { BrandCopy } from "../Brand";
 
 export function Features() {
   return (
@@ -8,7 +9,7 @@ export function Features() {
           <div className="features-title">
             <div className="headline">
               <p className="label">PHYSIOLOGICAL TELEMETRY</p>
-              <h2 className="heading-2">Precision Diagnostics That Set Vitalis Apart</h2>
+              <h2 className="heading-2"><BrandCopy>Precision Diagnostics That Set Vitalis Apart</BrandCopy></h2>
             </div>
             <p className="body-text-16 width-530px">Synthesizing multiple continuous data streams from top wearables into real-time autonomic recovery profiles.</p>
           </div>
@@ -20,7 +21,7 @@ export function Features() {
               <div className="features-content">
                 <div className="title">
                   <h3 className="heading-3">Live multi-device physiological synchronization</h3>
-                  <p className="body-text-16">Vitalis streams real-time biometric telemetry directly from Apple Health, Oura, Whoop, and continuous glucose monitors—giving you an instant composite longevity dashboard.</p>
+                  <p className="body-text-16"><BrandCopy>Vitalis streams real-time biometric telemetry directly from Apple Health, Oura, Whoop, and continuous glucose monitors—giving you an instant composite longevity dashboard.</BrandCopy></p>
                 </div>
                 <a data-w-id="df12e67a-1ff7-629b-9229-95f3476a0de6" href="#features" className="button w-inline-block">
                   <div className="button-area">

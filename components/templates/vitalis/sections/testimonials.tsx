@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { BrandCopy } from "../Brand";
 
 export function Testimonials() {
   const [activeSlide, setActiveSlide] = React.useState(0);
@@ -28,7 +29,7 @@ export function Testimonials() {
                     <div className="testimonial-content-wrapper">
                       <div className="testimonial-content">
                         <img loading="lazy" src="/vitalis/assets/670ce52d4e0b67cd2a281edc_Apple_Store.svg" alt="" className="apple-store"/>
-                        <h3 className="heading-3">“Vitalis has completely transformed how I track recovery and sleep architecture. The autonomic balance insights are a game-changer for my training!”</h3>
+                        <h3 className="heading-3"><BrandCopy>“Vitalis has completely transformed how I track recovery and sleep architecture. The autonomic balance insights are a game-changer for my training!”</BrandCopy></h3>
                         <p className="body-text-14">[Read More on the App Store]</p>
                       </div>
                       <div className="testimonial-author">
@@ -50,7 +51,7 @@ export function Testimonials() {
                     <div className="testimonial-content-wrapper">
                       <div className="testimonial-content">
                         <img loading="lazy" src="/vitalis/assets/670ce52d4e0b67cd2a281edc_Apple_Store.svg" alt="" className="apple-store"/>
-                        <h3 className="heading-3">“Tracking my biological age and daily HRV trends with Vitalis gives me real clarity on what habits actually extend my vitality.”</h3>
+                        <h3 className="heading-3"><BrandCopy>“Tracking my biological age and daily HRV trends with Vitalis gives me real clarity on what habits actually extend my vitality.”</BrandCopy></h3>
                         <p className="body-text-14">[Read More on the App Store]</p>
                       </div>
                       <div className="testimonial-author">
@@ -72,7 +73,7 @@ export function Testimonials() {
                     <div className="testimonial-content-wrapper">
                       <div className="testimonial-content">
                         <img loading="lazy" src="/vitalis/assets/670ce52d4e0b67cd2a281edc_Apple_Store.svg" alt="" className="apple-store"/>
-                        <h3 className="heading-3">“With Vitalis, keeping tabs on my continuous glucose response and sleep stages has never been easier. Truly essential for longevity.”</h3>
+                        <h3 className="heading-3"><BrandCopy>“With Vitalis, keeping tabs on my continuous glucose response and sleep stages has never been easier. Truly essential for longevity.”</BrandCopy></h3>
                         <p className="body-text-14">[Read More on the App Store]</p>
                       </div>
                       <div className="testimonial-author">

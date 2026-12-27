@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { BrandCta } from "../Brand";
 
 export function Pricing() {
   const [billingCycle, setBillingCycle] = React.useState<"monthly" | "yearly">("monthly");
@@ -36,7 +37,7 @@ export function Pricing() {
             </div>
             <a data-w-id="df12e67a-1ff7-629b-9229-95f3476a0de6" href="#pricing" className="button w-inline-block">
               <div className="button-area">
-                <p className="button-text">Get Vitalis App</p>
+                <p className="button-text"><BrandCta /></p>
               <div className="button-icon-wrapper">
                 <img src="/vitalis/assets/6704dc194e4c7523ed29dfdd_Right_Icon.svg" loading="lazy" alt="" className="button-right-icon"/>
                 <img src="/vitalis/assets/6704dc194e4c7523ed29dfdd_Right_Icon.svg" loading="lazy" alt="" className="button-right-icon-hover"/>
@@ -75,7 +76,7 @@ export function Pricing() {
         </div>
         <a data-w-id="df12e67a-1ff7-629b-9229-95f3476a0de6" href="#pricing" className="button w-inline-block">
           <div className="button-area">
-            <p className="button-text">Get Vitalis App</p>
+            <p className="button-text"><BrandCta /></p>
           <div className="button-icon-wrapper">
             <img src="/vitalis/assets/6704dc194e4c7523ed29dfdd_Right_Icon.svg" loading="lazy" alt="" className="button-right-icon"/>
             <img src="/vitalis/assets/6704dc194e4c7523ed29dfdd_Right_Icon.svg" loading="lazy" alt="" className="button-right-icon-hover"/>
@@ -116,7 +117,7 @@ export function Pricing() {
       </div>
       <a data-w-id="df12e67a-1ff7-629b-9229-95f3476a0de6" href="#pricing" className="button w-inline-block">
         <div className="button-area">
-          <p className="button-text">Get Vitalis App</p>
+          <p className="button-text"><BrandCta /></p>
         <div className="button-icon-wrapper">
           <img src="/vitalis/assets/6704dc194e4c7523ed29dfdd_Right_Icon.svg" loading="lazy" alt="" className="button-right-icon"/>
           <img src="/vitalis/assets/6704dc194e4c7523ed29dfdd_Right_Icon.svg" loading="lazy" alt="" className="button-right-icon-hover"/>
@@ -155,7 +156,7 @@ export function Pricing() {
     </div>
     <a data-w-id="df12e67a-1ff7-629b-9229-95f3476a0de6" href="#pricing" className="button w-inline-block">
       <div className="button-area">
-        <p className="button-text">Get Vitalis App</p>
+        <p className="button-text"><BrandCta /></p>
       <div className="button-icon-wrapper">
         <img src="/vitalis/assets/6704dc194e4c7523ed29dfdd_Right_Icon.svg" loading="lazy" alt="" className="button-right-icon"/>
         <img src="/vitalis/assets/6704dc194e4c7523ed29dfdd_Right_Icon.svg" loading="lazy" alt="" className="button-right-icon-hover"/>
