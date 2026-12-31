@@ -4,14 +4,18 @@
   "private": true,
   "scripts": {
     "dev": "cross-env NODE_OPTIONS=--max-old-space-size=8192 next dev --webpack",
-    "build": "cross-env NODE_OPTIONS=--max-old-space-size=8192 next build --webpack",
+    "build": "node scripts/build-mobile.cjs",
+    "apk": "pwsh -NoProfile -File scripts/build-android.ps1",
+    "apk:native": "pwsh -NoProfile -File scripts/build-android.ps1 -ReuseWeb",
     "start": "next start",
     "test:database": "node scripts/database-race.cjs",
     "test:unit": "bun test lib/operations.test.ts lib/rental-logic.test.ts",
     "test:session": "node scripts/session-parity.cjs",
     "test:parity": "node scripts/session-parity.cjs",
     "lint": "eslint .",
-    "clean": "next clean"
+    "clean": "next clean",
+    "build:web": "cross-env NODE_OPTIONS=--max-old-space-size=8192 next build --webpack",
+    "dev:mobile": "next dev mobile-web --webpack"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.149",
@@ -81,6 +85,7 @@
     "@tanstack/react-router-devtools": "^1.167.7",
     "@tanstack/react-table": "^9.3.8",
     "@tanstack/react-virtual": "^3.15.4",
+    "@tauri-apps/api": "2",
     "@tiptap/extension-character-count": "^3.35.3",
     "@tiptap/extension-mention": "^3.35.3",
     "@tiptap/extension-placeholder": "^3.35.3",
@@ -182,6 +187,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "4.1.11",
     "@tailwindcss/typography": "^0.5.19",
+    "@tauri-apps/cli": "2",
     "@types/matter-js": "^0.19.8",
     "@types/node": "22",
     "@types/react": "^19",

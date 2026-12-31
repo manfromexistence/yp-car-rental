@@ -8,3 +8,16 @@ coverage/
 .env*
 !.env.example
 .next-preview/
+.vercel
+.env*
+
+/out/
+/mobile-web/public/images/
+/mobile-web/next-env.d.ts
+/src-tauri/target/
+/src-tauri/gen/schemas/
+/ios-xtool/.build/
+/ios-xtool/xtool/
+/ios-xtool/Sources/YPAutoRental/Resources/web/
+/mobile-web/out/
+/src-tauri/.local-target-dir

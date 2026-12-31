@@ -6,10 +6,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { StaffPortal } from '@/components/staff/StaffPortal';
 import { AdminPortal } from '@/components/admin/AdminPortal';
 import { YpLanding } from '@/components/yp-landing/YpLanding';
-import { Onboarding } from '@/components/mobile-app/Onboarding';
-import { CustomerApp } from '@/components/mobile-app/CustomerApp';
-import { StaffApp } from '@/components/mobile-app/StaffApp';
-import { AdminApp } from '@/components/mobile-app/AdminApp';
+import { MobileEntry } from './MobileEntry';
 import type { UserRole, ViewMode } from '@/lib/types';
 
 const emptySubscribe = () => () => {};
@@ -109,17 +106,5 @@ export function YpAppEntry({ forcedRole }: { forcedRole?: UserRole }) {
   const showOnboarding = !forcedRole && !hasCompletedOnboarding;
   const currentRole = forcedRole ?? activeRole;
 
-  return (
-    <div className="ma-root">
-      {showOnboarding ? (
-        <Onboarding onDone={() => {}} />
-      ) : currentRole === 'staff' ? (
-        <StaffApp />
-      ) : currentRole === 'admin' ? (
-        <AdminApp />
-      ) : (
-        <CustomerApp />
-      )}
-    </div>
-  );
+  return <MobileEntry currentRole={currentRole} showOnboarding={showOnboarding} />;
 }

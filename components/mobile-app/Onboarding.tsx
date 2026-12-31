@@ -1,4 +1,5 @@
 'use client';
+import {mobileWP,wp} from '@/lib/native-bridge';
 
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -65,13 +66,14 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
 
   const [step, setStep] = useState<Step>('splash');
   const [fullName, setFullName] = useState(profile.fullName || '');
-  const [email, setEmail] = useState(profile.email || '');
+  const [email, setEmail] = useState(mobileWP ? '' : profile.email || '');
   const [phone, setPhone] = useState(profile.phone || '');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [signinId, setSigninId] = useState(profile.email || '');
+  const [signinId, setSigninId] = useState(mobileWP ? '' : profile.email || '');
   const [signinPassword, setSigninPassword] = useState('');
   const [showSigninPassword, setShowSigninPassword] = useState(false);
+  const [busy,setBusy]=useState(false)
   const [authError, setAuthError] = useState<string | null>(null);
   const [dob, setDob] = useState(profile.dob || '');
   const [dobError, setDobError] = useState<string | null>(null);
@@ -147,8 +149,8 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
           <button type="button" className="ma-btn" onClick={() => { setAuthMode('signup'); setStep('role'); }}>
             Get Started
           </button>
-          <button type="button" className="ma-onboard__skip" onClick={() => finish('customer')}>
-            Skip
+          <button type="button" className="ma-onboard__skip" onClick={() => mobileWP ? setStep('signin') : finish('customer')}>
+            {mobileWP ? 'Sign In' : 'Skip'}
           </button>
         </div>
       </div>
@@ -189,7 +191,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
         </div>
         <div className="ma-onboard__spacer" />
         <div className="ma-onboard__actions">
-          <button type="button" className="ma-btn" onClick={() => { setAuthMode('signup'); setAuthError(null); setStep('signup'); }}>
+          <button type="button" className="ma-btn" onClick={() => { setAuthMode('signup'); setAuthError(null); setStep(mobileWP?'signin':'signup'); }}>
             Continue
           </button>
         </div>
@@ -199,7 +201,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
 
   /* 4. CREATE ACCOUNT */
   if (step === 'signup') {
-    const submit = (e: React.FormEvent) => {
+    const submit = async (e: React.FormEvent) => {
       e.preventDefault();
       if (!fullName.trim()) return setAuthError('Please enter your full name.');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setAuthError('Please enter a valid email address.');
@@ -241,7 +243,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
               <input
                 className="ma-input ma-input--icon ma-input--action"
                 type={showPassword ? 'text' : 'password'}
-                placeholder="Password"
+                placeholder={mobileWP?'Application password':'Password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 aria-label="Password"
@@ -288,13 +290,29 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
 
   /* SIGN IN */
   if (step === 'signin') {
-    const submit = (e: React.FormEvent) => {
+    const submit = async (e: React.FormEvent) => {
       e.preventDefault();
       if (!signinId.trim() || signinPassword.length < 4) {
-        setAuthError('Enter your email or phone and password to sign in.');
+        setAuthError(mobileWP?'Enter WordPress credentials.':'Enter your email or phone and password to sign in.');
         return;
       }
       setAuthError(null);
+      if(mobileWP){
+        if(busy)return
+        setBusy(true)
+        try{
+          const user=await wp.login(signinId.trim(),signinPassword)
+          const vehicles=await wp.vehicles()
+          const bookings=await wp.bookings()
+          if(!['admin','staff','customer'].includes(user.role))throw new Error('Unknown role')
+          const overview=user.role==='admin'?await wp.overview():undefined
+          useAppStore.setState({vehicles,bookings,overview,notifications:[],customers:[]})
+          updateProfile({fullName:user.fullName,email:user.email,phone:''})
+          finish(user.role)
+        }catch(err){setAuthError(String(err))}
+        finally{setBusy(false);setSigninPassword('')}
+        return
+      }
       updateProfile({
         fullName: profile.fullName || 'Tahajjud Rahman',
         email: signinId.includes('@') ? signinId.trim() : profile.email || 'tahajjud@email.com',
@@ -312,14 +330,14 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
         <form onSubmit={submit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 22 }}>
           <div className="ma-inputwrap">
             <Mail size={17} />
-            <input className="ma-input ma-input--icon" placeholder="Email or Phone" value={signinId} onChange={(e) => setSigninId(e.target.value)} aria-label="Email or Phone" autoComplete="username" />
+            <input className="ma-input ma-input--icon" placeholder={mobileWP?'WordPress username or email':'Email or Phone'} value={signinId} onChange={(e) => setSigninId(e.target.value)} aria-label="Email or Phone" autoComplete="username" />
           </div>
           <div className="ma-inputwrap">
             <Lock size={17} />
             <input
               className="ma-input ma-input--icon ma-input--action"
               type={showSigninPassword ? 'text' : 'password'}
-              placeholder="Password"
+              placeholder={mobileWP?'Application password':'Password'}
               value={signinPassword}
               onChange={(e) => setSigninPassword(e.target.value)}
               aria-label="Password"
@@ -333,17 +351,17 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
             <button
               type="button"
               className="ma-link"
-              onClick={() => showToast({ title: 'Password reset link sent', description: 'Check your email for reset instructions.', variant: 'info' })}
+              onClick={() => mobileWP ? setAuthError("Reset your password on WordPress.") : showToast({ title: 'Password reset link sent', description: 'Check your email for reset instructions.', variant: 'info' })}
             >
               Forgot Password?
             </button>
           </div>
           {authError && <p className="ma-error" role="alert">{authError}</p>}
-          <button type="submit" className="ma-btn" style={{ marginTop: 2 }}>Sign In</button>
+          <button type="submit" disabled={busy} className="ma-btn" style={{ marginTop: 2 }}>Sign In</button>
         </form>
         <p className="ma-footer-link">
-          Don&apos;t have an account?
-          <button type="button" onClick={() => { setAuthError(null); setStep('role'); }}>Create Account</button>
+          {mobileWP?'Use your WordPress application password.':"Don't have an account?"}
+          <button type="button" onClick={() => { setAuthError(null); setStep('role'); }}>{mobileWP?'Choose role':'Create Account'}</button>
         </p>
       </div>
     );

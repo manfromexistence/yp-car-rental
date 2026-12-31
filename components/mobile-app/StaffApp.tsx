@@ -1,4 +1,5 @@
 'use client';
+import {mobileWP,wp} from '@/lib/native-bridge';
 
 import React, { useState } from 'react';
 import {
@@ -51,10 +52,10 @@ export function StaffApp() {
   const [notifOpen, setNotifOpen] = useState(false);
   const [docsOpen, setDocsOpen] = useState(false);
 
-  const pickups = bookings.filter((b) => b.status === 'Confirmed' || b.status === 'Pending').length || 8;
-  const returns = bookings.filter((b) => b.status === 'Active').length || 6;
-  const pending = bookings.filter((b) => b.status === 'Pending').length || 3;
-  const activeRentals = bookings.filter((b) => b.status === 'Active').length || 12;
+  const pickups = bookings.filter((b) => b.status === 'Confirmed' || b.status === 'Pending').length || (mobileWP?0:8);
+  const returns = bookings.filter((b) => b.status === 'Active').length || (mobileWP?0:6);
+  const pending = bookings.filter((b) => b.status === 'Pending').length || (mobileWP?0:3);
+  const activeRentals = bookings.filter((b) => b.status === 'Active').length || (mobileWP?0:12);
 
   const goTab = (next: Tab) => {
     setTab(next);
@@ -323,7 +324,9 @@ function InspectionScreen({ onBack }: { onBack: () => void }) {
   const completeInspection = useAppStore((s) => s.completeInspection);
   const showToast = useAppStore((s) => s.showToast);
 
-  const booking = bookings[0];
+  const [selected,setSelected]=useState('')
+  const eligible=bookings.filter(b=>['Confirmed','Active'].includes(b.status))
+  const booking = mobileWP ? eligible.find(b=>b.id===selected)??eligible[0] : bookings[0];
   const vehicle = vehicles.find((v) => v.id === booking?.vehicleId) ?? vehicles[0];
 
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
@@ -332,11 +335,34 @@ function InspectionScreen({ onBack }: { onBack: () => void }) {
   const [condition, setCondition] = useState<InspectionCondition>('Good');
   const [notes, setNotes] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
+  const [processing,setProcessing]=useState(false)
   const [done, setDone] = useState(false);
 
-  const addPhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const addPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (mobileWP) {
+      if (processing || photos.length >= 6) return setFailure('Attach up to six photos.')
+      setFailure('')
+      setProcessing(true)
+      const url = URL.createObjectURL(file)
+      try {
+        const img = new Image()
+        img.src = url
+        await img.decode()
+        const canvas = document.createElement('canvas')
+        const scale = Math.min(1, 1280 / Math.max(img.width,img.height))
+        canvas.width = Math.round(img.width*scale)
+        canvas.height = Math.round(img.height*scale)
+        const ctx = canvas.getContext('2d')
+        if (!ctx) throw new Error()
+        ctx.drawImage(img,0,0,canvas.width,canvas.height)
+        const data = canvas.toDataURL('image/jpeg',0.8)
+        setPhotos(p=>[...p,data])
+      } catch { setFailure('Could not read photo. Select a JPEG or PNG.') }
+      finally { URL.revokeObjectURL(url); setProcessing(false) }
+      return
+    }
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') setPhotos((p) => [...p, reader.result as string]);
@@ -344,7 +370,22 @@ function InspectionScreen({ onBack }: { onBack: () => void }) {
     reader.readAsDataURL(file);
   };
 
-  const finish = () => {
+  const [failure,setFailure]=useState('')
+  const [saving,setSaving]=useState(false)
+  const finish = async () => {
+    if(mobileWP){
+      if(!booking||!vehicle||booking.vehicleId!==vehicle.id)return setFailure('Select an active or confirmed booking.')
+      if(!mileage.trim()||!Number.isInteger(Number(mileage))||Number(mileage)<0)return setFailure('Enter a valid mileage.')
+      setSaving(true)
+      try{
+        const stage=booking.status==='Active'?'Return':'Pickup'
+        await wp.inspect({bookingId:booking.id,vehicleId:booking.vehicleId,stage,mileage:Number(mileage),fuelLevel:fuel,condition,notes,photos})
+        useAppStore.setState(s=>({bookings:s.bookings.map(b=>b.id===booking.id?{...b,status:stage==='Pickup'?'Active':'Completed',inspectionStatus:'Completed'}:b)}))
+        setDone(true)
+      }catch(err){setFailure(String(err))}
+      finally{setSaving(false)}
+      return
+    }
     if (booking && vehicle) {
       completeInspection({
         bookingId: booking.id,
@@ -386,8 +427,13 @@ function InspectionScreen({ onBack }: { onBack: () => void }) {
       <Stepper steps={['Pickup', 'Condition', 'Photos', 'Complete']} current={step} />
 
       <main className="ma-scroll ma-scroll--plain" style={{ paddingBottom: 96 }}>
-        {vehicle && (
-          <div className="ma-bookcard" style={{ marginTop: 4 }}>
+        {failure&&<p role="alert">{failure}</p>}
+        {mobileWP&&step===1&&<select aria-label="Booking" className="ma-input" value={booking?.id??''} onChange={e=>{setSelected(e.target.value);setMileage('');setPhotos([]);setNotes('')}}>
+          {!eligible.length&&<option>No confirmed or active bookings</option>}
+          {eligible.map(b=><option key={b.id} value={b.id}>{b.id} · {b.status==='Active'?'Return':'Pickup'}</option>)}
+        </select>}
+        {vehicle && (!mobileWP||booking) && (
+          <div className="ma-bookcard"  style={{ marginTop: 4 }}>
             <div className="ma-carrow" style={{ borderBottom: 'none', paddingBottom: 0 }}>
               <img src={vehicle.imageUrl} alt={vehicle.name} />
               <div>
@@ -510,9 +556,9 @@ function InspectionScreen({ onBack }: { onBack: () => void }) {
 
       <div className="ma-stickycta">
         {step < 4 ? (
-          <button type="button" className="ma-btn" onClick={() => setStep((step + 1) as 2 | 3 | 4)}>Next</button>
+          <button type="button" className="ma-btn" disabled={processing || (mobileWP && !booking)} onClick={() => setStep((step + 1) as 2 | 3 | 4)}>Next</button>
         ) : (
-          <button type="button" className="ma-btn" onClick={finish}>Complete Inspection</button>
+          <button type="button" className="ma-btn" disabled={saving} onClick={finish}>Complete Inspection</button>
         )}
       </div>
     </div>

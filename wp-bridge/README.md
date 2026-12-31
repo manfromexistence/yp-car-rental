@@ -1,0 +1,22 @@
+# YP mobile bridge
+
+## Integration status
+
+The public listing, its nested REST index, the root REST index, vehicles and protected bookings could not be reached during this implementation. A connection timeout does not establish that any plugin is absent. The earlier REFERENCE-AUDIT.md describes displayed prices only. This adapter does not infer a rental plugin's database schema from URLs.
+
+Do the first deployment on staging. Confirm no other plugin owns the yp/v1 namespace. Copy yp-mobile-api.php to wp-content/mu-plugins/ directly. The file requires PHP 8.1+, HTTPS, WordPress Application Passwords and forwarding the Authorization header. Check the public vehicles response and verify unauthenticated bookings return HTTP 401. Do not use real customer bookings for testing.
+
+## Site mapping
+
+- Vehicle reads use published posts of type car-services by default. Verify that internal post type with the site owner. Override yp_vehicle_type and yp_mobile_vehicle with the actual post type and mapped fields. The latter filter receives the mobile vehicle and WP_Post. Expose only public fields. Private VIN and document data are excluded by default.
+- For a rental plugin that controls inventory, implement yp_mobile_quote. The arguments are the initial null, vehicle, pickup, return, add-on IDs, and REST request. Check external availability, then return baseAmount, addOnsAmount and taxAmount in dollars or a WP_Error. The bridge recomputes totals on submission. Until mapped it returns 503 for unconfigured prices or 409 for unavailable vehicles.
+- Mobile requests are private yp_booking posts with _yp_vehicle and _yp_record. Customers see only their own bookings. Submissions are pending requests and never charge a payment method. They do not import, confirm or reserve inventory in another plugin. The yp_mobile_booking_created action passes the post ID and record for integration. Reconcile the authoritative booking and payment status before setting Confirmed and recording net dollars in _yp_paid. Existing site bookings need a site-specific mapping before these totals or availability can represent the live business.
+- The staff role or yp_inspect capability permits inspections. manage_options grants admin access. Other accounts have customer access. Application passwords are exchanged for a one-hour bearer session bound to the credential ID. Inspecting a Confirmed booking at Pickup makes it Active. Return makes it Completed. Photos are saved in protected _yp_inspection post metadata. Review upload limits, retention and backups before enabling real uploads.
+- Only for isolated inventory managed exclusively by this bridge, opt each vehicle in with _yp_mobile_inventory set to yes. Configure _yp_specs as an array with status Available plus category, year, fuel, seats, mileage, gallery and features. Set _yp_daily, _yp_weekly and _yp_tax_percent explicitly. _yp_addons_weekly maps IDs to dollar rates. _yp_seasons is an array of inclusive from/to ISO dates with daily rates. Whole seven-day blocks outside seasons use the weekly rate. Remaining days use daily rates. Extras are billed per started week. These are local rules, not verified Hostinger terms.
+
+## Build and verification
+
+- bun run dev and bun run build:web use the existing website. Vercel keeps its web build. bun run dev:mobile starts the mobile-only entry. Supply NEXT_PUBLIC_WP_API_URL in the shell or mobile-web/.env.local including /wp-json/yp/v1. Without a URL development uses a customer-only fixture. Writes are disabled there. Both native clients have a fixed HTTPS origin.
+- bun run build produces out/ shared by both native projects. Run node scripts/test-mobile.cjs with Chrome installed for isolated WebKit and Tauri transport doubles. Run bun scripts/test-browser-bridge.mjs for local browser HTTP checks and php scripts/test-wp-bridge.php for PHP logic tests with an in-memory WordPress double.
+- Run cargo check in src-tauri. Point ANDROID_HOME and ANDROID_SDK_ROOT at the same SDK with API 36 and run bunx tauri android build --apk --target aarch64 --debug from the project root. The universal output directory contains the selected ARM64 ABI. The debug signing key is for testing only.
+- In Linux run bash scripts/sync-ios-web.sh after the export. Set up the iOS SDK with xtool using an Apple-provided Xcode archive and authenticate locally with xtool auth. Run xtool dev build --sign --ipa in ios-xtool. Never put Apple credentials, signing material, or WordPress secrets into public environment variables.

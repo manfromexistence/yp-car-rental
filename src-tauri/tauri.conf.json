@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "identifier": "com.ypautorental.app",
   "build": {
-    "beforeDevCommand": "bun run dev",
+    "beforeDevCommand": "bun run dev:mobile",
     "devUrl": "http://localhost:3000",
     "beforeBuildCommand": "bun run build",
     "frontendDist": "../out"

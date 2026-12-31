@@ -27,6 +27,8 @@ export type PaymentMethodId = 'card' | 'paypal' | 'apple_pay' | 'google_pay';
 export type RentalMode = 'rent' | 'airport';
 
 export interface Vehicle {
+  addOns?: AddOnOption[];
+  dailyPrice?: number;
   id: string;
   name: string;
   subtitle: string;

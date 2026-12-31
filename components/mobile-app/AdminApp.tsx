@@ -1,4 +1,5 @@
 'use client';
+import {mobileWP} from '@/lib/native-bridge';
 
 import React, { useState } from 'react';
 import {
@@ -66,10 +67,11 @@ export function AdminApp() {
   const [menuScreen, setMenuScreen] = useState<MenuScreen>('menu');
   const [notifOpen, setNotifOpen] = useState(false);
 
-  const revenue = bookings.reduce((sum, b) => sum + b.totalAmount, 0) || 24860;
-  const totalBookings = bookings.length || 132;
-  const activeRentals = bookings.filter((b) => b.status === 'Active').length || 38;
-  const availableVehicles = vehicles.filter((v) => v.status === 'Available').length || 24;
+  const overview=useAppStore(s=>s.overview)
+  const revenue = mobileWP ? (overview?.revenue??0) : bookings.reduce((sum, b) => sum + b.totalAmount, 0) || 24860;
+  const totalBookings = mobileWP ? (overview?.totalBookings??0) : bookings.length || 132;
+  const activeRentals = mobileWP ? (overview?.activeRentals??0) : bookings.filter((b) => b.status === 'Active').length || 38;
+  const availableVehicles = mobileWP ? (overview?.availableVehicles??0) : vehicles.filter((v) => v.status === 'Available').length || 24;
 
   const goTab = (next: Tab) => {
     setTab(next);
@@ -110,10 +112,10 @@ export function AdminApp() {
             </div>
 
             <div className="ma-pad" style={{ marginTop: 12, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span className="ma-tiny" style={{ fontWeight: 700, color: '#475569' }}>This Month</span>
-              <button type="button" className="ma-selectpill" aria-label="Select period">
+              <span className="ma-tiny" style={{ fontWeight: 700, color: '#475569' }}>{mobileWP?'All bookings':'This Month'}</span>
+              {!mobileWP && <button type="button" className="ma-selectpill" aria-label="Select period">
                 This Month <ChevronDown size={13} />
-              </button>
+              </button>}
             </div>
 
             <div className="ma-statgrid">
@@ -125,7 +127,7 @@ export function AdminApp() {
                   <span className="ma-stat__label">Total Revenue</span>
                   <div className="ma-stat__value">{money(revenue, true)}</div>
                 </div>
-                <span className="ma-stat__delta">+12%</span>
+                {!mobileWP && <span className="ma-stat__delta">+12%</span>}
               </div>
               <div className="ma-stat">
                 <span className="ma-stat__icon" style={{ background: '#eef4ff', color: '#1d5bff' }}>
@@ -133,7 +135,7 @@ export function AdminApp() {
                 </span>
                 <span className="ma-stat__value">{totalBookings}</span>
                 <span className="ma-stat__label">Total Bookings</span>
-                <span className="ma-stat__delta">+8%</span>
+                {!mobileWP && <span className="ma-stat__delta">+8%</span>}
               </div>
               <div className="ma-stat">
                 <span className="ma-stat__icon" style={{ background: '#f3f0ff', color: '#7c3aed' }}>
@@ -151,7 +153,7 @@ export function AdminApp() {
               </div>
             </div>
 
-            <BookingTrendChart />
+            {!mobileWP && <BookingTrendChart />}
           </>
         )}
 
@@ -309,7 +311,7 @@ function AdminVehicles({ vehicles }: { vehicles: Vehicle[] }) {
 
 function AdminCustomers() {
   const customers = useAppStore((s) => s.customers);
-  const rows = customers.length
+  const rows = mobileWP || customers.length
     ? customers.map((c) => ({ name: c.name, email: c.email, sub: `${c.totalRentals ?? 0} rentals · ${money(c.lifetimeSpend ?? 0, true)} spent` }))
     : [
         { name: 'Elena Morales', email: 'elena.morales@email.com', sub: '4 bookings · VIP' },
@@ -335,7 +337,7 @@ function AdminCustomers() {
 
 function AdminStaff() {
   const staff = useAppStore((s) => s.staffMembers);
-  const rows = staff.length
+  const rows = mobileWP || staff.length
     ? staff.map((s) => ({ name: s.name, role: s.roleTitle, shift: `${s.department} · ${s.status} · ${s.activeTasks} tasks` }))
     : [
         { name: 'Marcus Diaz', role: 'Operations Lead', shift: 'Morning · 7:00 AM – 3:00 PM' },
@@ -431,7 +433,7 @@ function AdminReports({
             <span className="ma-stat__label">Revenue</span>
             <div className="ma-stat__value">{money(revenue, true)}</div>
           </div>
-          <span className="ma-stat__delta">+12%</span>
+          {!mobileWP && <span className="ma-stat__delta">+12%</span>}
         </div>
         <div className="ma-stat"><span className="ma-stat__value">{bookings}</span><span className="ma-stat__label">Bookings</span></div>
         <div className="ma-stat"><span className="ma-stat__value">{active}</span><span className="ma-stat__label">Active Rentals</span></div>

@@ -56,6 +56,7 @@ interface AppState {
   // Actions
   setOnboardingStep: (step: OnboardingStep) => void;
   setAuthMode: (mode: 'signin' | 'signup') => void;
+  overview?: import('@/lib/native-bridge').Overview;
   completeOnboarding: (role?: UserRole) => void;
   resetOnboarding: () => void;
   setActiveRole: (role: UserRole) => void;

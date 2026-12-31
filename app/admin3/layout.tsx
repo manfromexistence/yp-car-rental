@@ -1,0 +1,43 @@
+import type { ReactNode } from "react";
+
+import type { Metadata } from "next";
+
+import { Toaster } from "@admin3/components/ui/toast";
+import { TooltipProvider } from "@admin3/components/ui/tooltip";
+import { APP_CONFIG } from "@admin3/config/app-config";
+import { fontVars } from "@admin3/lib/fonts/registry";
+import { PREFERENCE_DEFAULTS } from "@admin3/lib/preferences/preferences-config";
+import { ThemeBootScript } from "@admin3/scripts/theme-boot";
+import { PreferencesStoreProvider } from "@admin3/stores/preferences/preferences-provider";
+
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: APP_CONFIG.meta.title,
+  description: APP_CONFIG.meta.description,
+};
+
+export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+  const { theme_mode, theme_preset, content_layout, navbar_style, sidebar_variant, sidebar_collapsible, font } =
+    PREFERENCE_DEFAULTS;
+  return (
+    <div
+      className={`${fontVars} min-h-screen antialiased`}
+      data-theme-mode={theme_mode}
+      data-theme-preset={theme_preset}
+      data-content-layout={content_layout}
+      data-navbar-style={navbar_style}
+      data-sidebar-variant={sidebar_variant}
+      data-sidebar-collapsible={sidebar_collapsible}
+      data-font={font}
+    >
+      <ThemeBootScript />
+        <TooltipProvider>
+          <PreferencesStoreProvider initialValues={PREFERENCE_DEFAULTS}>
+            {children}
+            <Toaster />
+          </PreferencesStoreProvider>
+        </TooltipProvider>
+      </div>
+  );
+}

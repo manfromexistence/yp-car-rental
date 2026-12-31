@@ -1,4 +1,5 @@
 'use client';
+import {mobileWP,wp} from '@/lib/native-bridge';
 
 import React, { useMemo, useState } from 'react';
 import {
@@ -520,7 +521,7 @@ function VehicleDetailScreen({
 
   const slides = vehicle.gallery.length > 0 ? vehicle.gallery : [vehicle.imageUrl];
   const fav = favorites.includes(vehicle.id);
-  const weekly = price.baseAmount || vehicle.weeklyPrice;
+  const weekly = mobileWP ? vehicle.weeklyPrice : price.baseAmount || vehicle.weeklyPrice;
 
   return (
     <div className="ma-screen" style={{ paddingBottom: 88 }}>
@@ -637,7 +638,8 @@ function BookingScreen({
   const toggleAddOn = (id: string) =>
     setAddOnIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
 
-  const pay = () => {
+  const [saving,setSaving]=useState(false)
+  const pay = async () => {
     if (error) {
       setPayError(error);
       return;
@@ -647,6 +649,16 @@ function BookingScreen({
       return;
     }
     setPayError(null);
+    if(mobileWP){
+      setSaving(true)
+      try{
+        const booking=await wp.create({...search,vehicleId:vehicle.id,addOnIds,paymentMethod:method,totalAmount:price.totalAmount})
+        useAppStore.setState(s=>({bookings:[booking,...s.bookings]}))
+        onConfirmed(booking)
+      }catch(err){setPayError(String(err))}
+      finally{setSaving(false)}
+      return
+    }
     const booking = createLocalBooking({
       vehicle,
       pickupLocation: search.pickupLocation,
@@ -726,10 +738,10 @@ function BookingScreen({
         {step === 2 && (
           <>
             <div className="ma-pad" style={{ marginBottom: 10 }}>
-              <p className="ma-sub">Add extras to your rental. Prices are per week.</p>
+              <p className="ma-sub">{mobileWP && !vehicle.addOns?.length ? 'No extras available.' : 'Add extras to your rental. Prices are per week.'}</p>
             </div>
             <div className="ma-list" style={{ gap: 10 }}>
-              {SEED_ADD_ONS.map((addon) => {
+              {(mobileWP ? vehicle.addOns ?? [] : SEED_ADD_ONS).map((addon) => {
                 const on = addOnIds.includes(addon.id);
                 return (
                   <button
@@ -804,18 +816,20 @@ function BookingScreen({
       </main>
 
       <div className="ma-stickycta">
+        {mobileWP && step === 2 && error && <p role="alert">{error}</p>}
         {step < 3 ? (
           <button
             type="button"
             className="ma-btn"
+            disabled={mobileWP && !!error}
             onClick={() => setStep((step + 1) as 2 | 3)}
           >
             Continue
           </button>
         ) : (
           <>
-            <button type="button" className="ma-btn" onClick={pay}>Pay Now</button>
-            <div className="ma-secure"><Lock size={12} /> Secure &amp; Encrypted Payment</div>
+            <button type="button" className="ma-btn" disabled={saving} onClick={pay}>{mobileWP?"Request booking":"Pay Now"}</button>
+            <div className="ma-secure"><Lock size={12} /> {mobileWP?'No payment is collected here.':'Secure & Encrypted Payment'}</div>
           </>
         )}
       </div>
@@ -858,8 +872,8 @@ function ConfirmationScreen({
           <span className="ma-confirm__spark" style={{ width: 6, height: 6, bottom: 4, left: -26, background: '#a78bfa' }} />
           <Check size={40} strokeWidth={3} />
         </div>
-        <h1 className="ma-h1" style={{ marginTop: 18 }}>Booking Confirmed!</h1>
-        <p className="ma-sub" style={{ marginTop: 6 }}>Your vehicle has been successfully reserved.</p>
+        <h1 className="ma-h1" style={{ marginTop: 18 }}>{mobileWP?booking.status:"Booking Confirmed!"}</h1>
+        <p className="ma-sub" style={{ marginTop: 6 }}>{mobileWP?"Booking details":"Your vehicle has been successfully reserved."}</p>
 
         <div className="ma-confirm__card">
           <div className="ma-confirm__row" style={{ borderBottom: '1px solid #e6ecf5', paddingTop: 0 }}>
