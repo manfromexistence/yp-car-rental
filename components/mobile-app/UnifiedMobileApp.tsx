@@ -2,11 +2,19 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { ArrowUpRight, BatteryFull, CheckCircle2, Signal, Wifi } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SEED_ADD_ONS, SEED_VEHICLES } from "@/lib/mock-data";
 import { useAppStore } from "@/store/useAppStore";
 import type { Booking } from "@/lib/types";
+import {
+  YP_EASE,
+  YP_PILL_SPRING,
+  YP_SCREEN_ORDER,
+  YP_SCREEN_VARIANTS,
+  YP_SPRING,
+} from "./motion";
 import {
   OnboardingScreen,
   ProfileSetupScreen,
@@ -115,11 +123,25 @@ export function UnifiedMobileApp({
   initialScreen?: ScreenId;
 }) {
   const { vehicles, bookings, settings, addBooking } = useAppStore();
-  const [screen, setScreen] = React.useState<ScreenId>(initialScreen);
+  const [screen, setScreenRaw] = React.useState<ScreenId>(initialScreen);
+  const [direction, setDirection] = React.useState<1 | -1>(1);
   const [role, setRole] = React.useState<UserRole>("customer");
   const [favoriteIds, setFavoriteIds] = React.useState<string[]>(["veh-altima-25"]);
   const [toast, setToast] = React.useState<string | null>(null);
   const toastTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const setScreen = React.useCallback(
+    (next: ScreenId) => {
+      setScreenRaw((current) => {
+        if (current === next) return current;
+        const currIdx = YP_SCREEN_ORDER.indexOf(current);
+        const nextIdx = YP_SCREEN_ORDER.indexOf(next);
+        setDirection(nextIdx >= currIdx ? 1 : -1);
+        return next;
+      });
+    },
+    []
+  );
 
   const [profile, setProfile] = React.useState<MobileUserProfile>({
     fullName: "Tahajjud Rahman",
@@ -169,6 +191,17 @@ export function UnifiedMobileApp({
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
   }, []);
+
+  React.useEffect(() => {
+    if (!toast) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setToast(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [toast]);
 
   const selectedVehicle =
     vehicles.find((v) => v.id === draft.vehicleId) ?? vehicles[0] ?? SEED_VEHICLES[0];
@@ -474,6 +507,7 @@ export function UnifiedMobileApp({
   };
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-[100dvh] w-full bg-white md:flex md:items-center md:justify-center md:bg-gradient-to-br md:from-[#EEF4FF] md:via-[#F7FAFF] md:to-[#E6EEFF] md:px-6 md:py-5">
       {/* Desktop Studio Presentation Wrapper */}
       <div className="h-[100dvh] w-full md:flex md:h-auto md:max-w-[1160px] md:items-center md:justify-between md:gap-10">
@@ -489,8 +523,9 @@ export function UnifiedMobileApp({
               into it or walk through the interactive flow inside the phone.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-2.5">
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.96 }}
                 onClick={() => notify("iOS App Store preview ready")}
                 className="flex h-10 items-center gap-2 rounded-lg bg-black px-3.5 text-left text-white shadow-sm transition hover:bg-neutral-800"
               >
@@ -509,9 +544,10 @@ export function UnifiedMobileApp({
                     App Store
                   </span>
                 </span>
-              </button>
-              <button
+              </motion.button>
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.96 }}
                 onClick={() => notify("Google Play preview ready")}
                 className="flex h-10 items-center gap-2 rounded-lg bg-black px-3.5 text-left text-white shadow-sm transition hover:bg-neutral-800"
               >
@@ -530,30 +566,41 @@ export function UnifiedMobileApp({
                     Google Play
                   </span>
                 </span>
-              </button>
+              </motion.button>
             </div>
           </div>
 
           {/* Role Quick Switch */}
           <div className="flex flex-wrap items-center gap-2">
-            {(["customer", "staff", "admin"] as UserRole[]).map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => handleSwitchRole(r)}
-                className={cn(
-                  "h-9 rounded-full px-4 text-[12px] font-bold capitalize transition",
-                  role === r
-                    ? "bg-[#0E51D9] text-white shadow-[0_4px_14px_rgba(14,81,217,0.28)]"
-                    : "border border-slate-200 bg-white text-[#0B2253] hover:border-[#0E51D9]/40"
-                )}
-              >
-                {r} View
-              </button>
-            ))}
+            {(["customer", "staff", "admin"] as UserRole[]).map((r) => {
+              const active = role === r;
+              return (
+                <motion.button
+                  key={r}
+                  type="button"
+                  whileTap={{ scale: 0.96 }}
+                  onClick={() => handleSwitchRole(r)}
+                  className={cn(
+                    "relative h-9 rounded-full px-4 text-[12px] font-bold capitalize transition-colors",
+                    active
+                      ? "text-white"
+                      : "border border-slate-200 bg-white text-[#0B2253] hover:border-[#0E51D9]/40"
+                  )}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="yp-desktop-role"
+                      transition={YP_PILL_SPRING}
+                      className="absolute inset-0 rounded-full bg-[#0E51D9] shadow-[0_4px_14px_rgba(14,81,217,0.28)]"
+                    />
+                  )}
+                  <span className="relative z-10">{r} View</span>
+                </motion.button>
+              );
+            })}
             <Link
               href="/admin"
-              className="inline-flex h-9 items-center gap-1 rounded-full border border-[#0B2253]/15 bg-[#0B2253] px-4 text-[12px] font-bold text-white transition hover:bg-[#133273]"
+              className="inline-flex h-9 items-center gap-1 rounded-full border border-[#0B2253]/15 bg-[#0B2253] px-4 text-[12px] font-bold text-white transition hover:bg-[#133273] active:scale-[0.97]"
             >
               Open Desktop Admin
               <ArrowUpRight className="size-3.5" />
@@ -571,9 +618,10 @@ export function UnifiedMobileApp({
                   {group.items.map((item) => {
                     const active = screen === item.id;
                     return (
-                      <button
+                      <motion.button
                         key={item.id}
                         type="button"
+                        whileTap={{ scale: 0.96 }}
                         onClick={() => {
                           if (item.id.startsWith("staff")) setRole("staff");
                           if (item.id.startsWith("admin")) setRole("admin");
@@ -583,7 +631,7 @@ export function UnifiedMobileApp({
                           setScreen(item.id);
                         }}
                         className={cn(
-                          "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[12px] font-semibold transition",
+                          "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[12px] font-semibold transition-colors",
                           active
                             ? "border-[#0E51D9] bg-[#0E51D9] text-white shadow-xs"
                             : "border-slate-200 bg-white text-slate-700 hover:border-[#0E51D9]/40 hover:text-[#0E51D9]"
@@ -602,7 +650,7 @@ export function UnifiedMobileApp({
                           </span>
                         )}
                         {item.label}
-                      </button>
+                      </motion.button>
                     );
                   })}
                 </div>
@@ -623,14 +671,37 @@ export function UnifiedMobileApp({
           )}
 
           {/* In-phone Toast */}
-          {toast && (
-            <div className="pointer-events-none absolute top-11 right-4 left-4 z-40 flex items-center gap-2 rounded-xl bg-[#0B2253] px-3.5 py-2.5 text-[12px] font-semibold text-white shadow-lg">
-              <CheckCircle2 className="size-4 shrink-0 text-emerald-400" />
-              <span className="truncate">{toast}</span>
-            </div>
-          )}
+          <AnimatePresence>
+            {toast && (
+              <motion.div
+                initial={{ opacity: 0, y: -14, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -10, scale: 0.96 }}
+                transition={YP_SPRING}
+                className="pointer-events-none absolute top-11 right-4 left-4 z-40 flex items-center gap-2 rounded-xl bg-[#0B2253] px-3.5 py-2.5 text-[12px] font-semibold text-white shadow-lg"
+              >
+                <CheckCircle2 className="size-4 shrink-0 text-emerald-400" />
+                <span className="truncate">{toast}</span>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-          <div className="min-h-0 flex-1 overflow-hidden">{renderScreen()}</div>
+          <div className="relative min-h-0 flex-1 overflow-hidden bg-white">
+            <AnimatePresence initial={false} custom={direction}>
+              <motion.div
+                key={screen}
+                custom={direction}
+                variants={YP_SCREEN_VARIANTS}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.22, ease: YP_EASE }}
+                className="absolute inset-0 h-full w-full bg-white"
+              >
+                {renderScreen()}
+              </motion.div>
+            </AnimatePresence>
+          </div>
 
           {/* Subtle iOS Home Indicator (Desktop Frame Only) */}
           <div
@@ -649,5 +720,6 @@ export function UnifiedMobileApp({
         </main>
       </div>
     </div>
+    </MotionConfig>
   );
 }

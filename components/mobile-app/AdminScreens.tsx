@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowUp,
@@ -30,6 +31,7 @@ import {
 } from "recharts";
 import { cn } from "@/lib/utils";
 import { YpHeaderLockup } from "./Logo";
+import { YP_EASE } from "./motion";
 import type { ScreenId } from "./types";
 
 const TREND_DATA: Record<
@@ -98,7 +100,7 @@ export function AdminHomeScreen({
   const chartData = TREND_DATA[period];
 
   return (
-    <div className="yp-screen-enter flex h-full w-full flex-col bg-white">
+    <div className="flex h-full w-full flex-col bg-white">
       <header className="flex shrink-0 items-center justify-between px-4 pt-3 pb-2">
         <YpHeaderLockup />
         <button
@@ -143,7 +145,12 @@ export function AdminHomeScreen({
         </div>
 
         {/* 2x2 KPI metrics */}
-        <div className="mt-3.5 grid grid-cols-2 gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.28, ease: YP_EASE }}
+          className="mt-3.5 grid grid-cols-2 gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5"
+        >
           <div>
             <div className="tabular-nums text-[20px] font-extrabold text-[#0A1633]">
               ${displayRevenue.toLocaleString("en-US")}
@@ -184,7 +191,7 @@ export function AdminHomeScreen({
               Available Vehicles
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* Booking Trend Area Chart */}
         <div className="mt-4 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs">
@@ -341,7 +348,7 @@ export function AdminMenuScreen({
   ];
 
   return (
-    <div className="yp-screen-enter flex h-full w-full flex-col bg-white">
+    <div className="flex h-full w-full flex-col bg-white">
       <header className="relative flex shrink-0 items-center justify-center border-b border-slate-100 px-4 pt-3 pb-3">
         <button
           type="button"
@@ -358,32 +365,39 @@ export function AdminMenuScreen({
 
       <div className="no-scrollbar flex-1 overflow-y-auto px-4 py-3">
         <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200/80 bg-white">
-          {menuItems.map((item) => {
+          {menuItems.map((item, idx) => {
             const Icon = item.icon;
             return (
-              <Link
+              <motion.div
                 key={item.title}
-                href={item.href}
-                className="flex items-center gap-3 px-3.5 py-3 transition hover:bg-slate-50"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.22, delay: idx * 0.025, ease: YP_EASE }}
+                whileTap={{ scale: 0.985 }}
               >
-                <span
-                  className={cn(
-                    "flex size-10 shrink-0 items-center justify-center rounded-xl",
-                    item.tint
-                  )}
+                <Link
+                  href={item.href}
+                  className="flex items-center gap-3 px-3.5 py-3 transition hover:bg-slate-50"
                 >
-                  <Icon className="size-5" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="text-[14px] font-bold text-[#0A1633]">
-                    {item.title}
+                  <span
+                    className={cn(
+                      "flex size-10 shrink-0 items-center justify-center rounded-xl",
+                      item.tint
+                    )}
+                  >
+                    <Icon className="size-5" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[14px] font-bold text-[#0A1633]">
+                      {item.title}
+                    </div>
+                    <div className="truncate text-[11px] text-slate-500">
+                      {item.desc}
+                    </div>
                   </div>
-                  <div className="truncate text-[11px] text-slate-500">
-                    {item.desc}
-                  </div>
-                </div>
-                <ChevronRight className="size-4 shrink-0 text-slate-400" />
-              </Link>
+                  <ChevronRight className="size-4 shrink-0 text-slate-400" />
+                </Link>
+              </motion.div>
             );
           })}
         </div>

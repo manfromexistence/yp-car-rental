@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft,
   Calendar,
@@ -18,6 +19,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { YpLogoFull, YpLogoMark } from "./Logo";
+import { YP_EASE, YP_POP_SPRING } from "./motion";
 import type { MobileUserProfile, ScreenId, UserRole } from "./types";
 
 const PRIMARY_BTN =
@@ -46,15 +48,25 @@ export function SplashScreen({
       />
       <div className="absolute inset-0 bg-gradient-to-b from-[#0B2253]/85 via-[#07183D]/55 to-transparent" />
 
-      <div className="relative z-10 mt-28 flex flex-col items-center px-6">
+      <motion.div
+        initial={{ opacity: 0, y: -14, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.45, ease: YP_EASE }}
+        className="relative z-10 mt-28 flex flex-col items-center px-6"
+      >
         <YpLogoFull variant="dark" className="h-24 w-auto drop-shadow-[0_6px_24px_rgba(0,0,0,0.45)]" />
-      </div>
+      </motion.div>
 
-      <div className="relative z-10 mb-8 flex flex-col items-center gap-2">
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.2, ease: YP_EASE }}
+        className="relative z-10 mb-8 flex flex-col items-center gap-2"
+      >
         <span className="rounded-full bg-white/10 px-4 py-1 text-[11px] font-medium text-white/75 backdrop-blur-sm">
           Tap to continue
         </span>
-      </div>
+      </motion.div>
     </button>
   );
 }
@@ -87,15 +99,26 @@ export function OnboardingScreen({
   const current = ONBOARDING_SLIDES[slide];
 
   return (
-    <div className="yp-screen-enter flex h-full w-full flex-col justify-between bg-white px-6 pt-8 pb-6">
+    <div className="flex h-full w-full flex-col justify-between bg-white px-6 pt-8 pb-6">
       <div className="flex flex-col items-center text-center">
         <YpLogoFull className="h-14 w-auto" />
-        <h1 className="mt-7 whitespace-pre-line text-[28px] leading-[1.16] font-extrabold tracking-tight text-[#0A1633]">
-          {current.title}
-        </h1>
-        <p className="mt-3 max-w-[260px] text-[14px] leading-relaxed text-slate-500">
-          {current.desc}
-        </p>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={slide}
+            initial={{ opacity: 0, x: 14 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -14 }}
+            transition={{ duration: 0.22, ease: YP_EASE }}
+            className="flex flex-col items-center"
+          >
+            <h1 className="mt-7 whitespace-pre-line text-[28px] leading-[1.16] font-extrabold tracking-tight text-[#0A1633]">
+              {current.title}
+            </h1>
+            <p className="mt-3 max-w-[260px] text-[14px] leading-relaxed text-slate-500">
+              {current.desc}
+            </p>
+          </motion.div>
+        </AnimatePresence>
       </div>
 
       <div className="relative my-2 flex flex-1 flex-col items-center justify-center">
@@ -107,13 +130,16 @@ export function OnboardingScreen({
         />
         <div className="mt-3 flex items-center gap-1.5">
           {ONBOARDING_SLIDES.map((_, idx) => (
-            <button
+            <motion.button
               key={idx}
               type="button"
+              layout
+              whileTap={{ scale: 0.9 }}
               aria-label={`Slide ${idx + 1}`}
               onClick={() => setSlide(idx)}
+              transition={{ duration: 0.24, ease: YP_EASE }}
               className={cn(
-                "h-1.5 rounded-full transition-all",
+                "h-1.5 rounded-full transition-colors",
                 slide === idx ? "w-5 bg-[#0E51D9]" : "w-1.5 bg-slate-200"
               )}
             />
@@ -178,7 +204,7 @@ export function RoleSelectScreen({
   ];
 
   return (
-    <div className="yp-screen-enter flex h-full w-full flex-col justify-between bg-white px-5 pt-6 pb-6">
+    <div className="flex h-full w-full flex-col justify-between bg-white px-5 pt-6 pb-6">
       <div>
         <div className="relative flex items-center justify-center">
           {onBack && (
@@ -239,11 +265,21 @@ export function RoleSelectScreen({
                 </span>
                 <span
                   className={cn(
-                    "flex size-5 shrink-0 items-center justify-center rounded-full border-2",
+                    "flex size-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
                     active ? "border-[#0E51D9]" : "border-slate-300"
                   )}
                 >
-                  {active && <span className="size-2.5 rounded-full bg-[#0E51D9]" />}
+                  <AnimatePresence>
+                    {active && (
+                      <motion.span
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        exit={{ scale: 0 }}
+                        transition={YP_POP_SPRING}
+                        className="size-2.5 rounded-full bg-[#0E51D9]"
+                      />
+                    )}
+                  </AnimatePresence>
                 </span>
               </button>
             );
@@ -273,7 +309,7 @@ export function SignUpScreen({
   const [password, setPassword] = React.useState("YpRental2026!");
 
   return (
-    <div className="yp-screen-enter flex h-full w-full flex-col justify-between overflow-y-auto bg-white px-5 pt-6 pb-6">
+    <div className="flex h-full w-full flex-col justify-between overflow-y-auto bg-white px-5 pt-6 pb-6">
       <div>
         <div className="flex justify-center">
           <YpLogoMark className="h-9 w-auto" />
@@ -410,7 +446,7 @@ export function SignInScreen({
   const [password, setPassword] = React.useState("YpRental2026!");
 
   return (
-    <div className="yp-screen-enter flex h-full w-full flex-col justify-between bg-white px-5 pt-8 pb-6">
+    <div className="flex h-full w-full flex-col justify-between bg-white px-5 pt-8 pb-6">
       <div>
         <div className="flex justify-center">
           <YpLogoFull className="h-12 w-auto" />
@@ -495,7 +531,7 @@ export function VerifyEmailScreen({
   onResend: () => void;
 }) {
   return (
-    <div className="yp-screen-enter flex h-full w-full flex-col items-center justify-center bg-white px-6 text-center">
+    <div className="flex h-full w-full flex-col items-center justify-center bg-white px-6 text-center">
       <div className="flex size-24 items-center justify-center rounded-3xl bg-[#EEF4FF] text-[#0E51D9]">
         <MailOpen className="size-12 stroke-[1.75]" />
       </div>
@@ -540,7 +576,7 @@ export function ProfileSetupScreen({
   ];
 
   return (
-    <div className="yp-screen-enter flex h-full w-full flex-col justify-between overflow-y-auto bg-white px-5 pt-6 pb-6">
+    <div className="flex h-full w-full flex-col justify-between overflow-y-auto bg-white px-5 pt-6 pb-6">
       <div>
         <div className="flex justify-center">
           <YpLogoMark className="h-9 w-auto" />
@@ -583,11 +619,31 @@ export function ProfileSetupScreen({
                 )}
               >
                 <span className="flex items-center gap-2.5 text-[13px] font-medium text-slate-700">
-                  {attached ? (
-                    <Check className="size-4 text-emerald-600" />
-                  ) : (
-                    <CloudUpload className="size-4 text-slate-400" />
-                  )}
+                  <AnimatePresence mode="wait" initial={false}>
+                    {attached ? (
+                      <motion.span
+                        key="checked"
+                        initial={{ scale: 0.5, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        exit={{ scale: 0.5, opacity: 0 }}
+                        transition={YP_POP_SPRING}
+                        className="flex items-center justify-center"
+                      >
+                        <Check className="size-4 text-emerald-600" />
+                      </motion.span>
+                    ) : (
+                      <motion.span
+                        key="upload"
+                        initial={{ scale: 0.85, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        exit={{ scale: 0.85, opacity: 0 }}
+                        transition={{ duration: 0.14 }}
+                        className="flex items-center justify-center"
+                      >
+                        <CloudUpload className="size-4 text-slate-400" />
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
                   <span className="truncate">
                     {attached ? `${item.label} attached` : item.label}
                   </span>

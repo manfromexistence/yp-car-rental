@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowUpDown,
@@ -35,6 +36,13 @@ import { cn } from "@/lib/utils";
 import { SEED_ADD_ONS } from "@/lib/mock-data";
 import type { Booking, Vehicle } from "@/lib/types";
 import { YpHeaderLockup } from "./Logo";
+import {
+  YP_EASE,
+  YP_PILL_SPRING,
+  YP_POP_SPRING,
+  YP_SPRING,
+  YP_STEP_VARIANTS,
+} from "./motion";
 import type {
   BookingDraft,
   MobileUserProfile,
@@ -156,20 +164,28 @@ export function CustomerBottomNav({
         const Icon = item.icon;
         const isActive = active === item.id;
         return (
-          <button
+          <motion.button
             key={item.id}
             type="button"
+            whileTap={{ scale: 0.92 }}
             onClick={() => onNavigate(item.id)}
             className={cn(
-              "flex min-h-[44px] min-w-[60px] flex-col items-center justify-center gap-0.5 rounded-xl px-2 transition",
+              "relative flex min-h-[44px] min-w-[60px] flex-col items-center justify-center gap-0.5 rounded-xl px-2 transition-colors",
               isActive ? "text-[#0E51D9]" : "text-slate-500 hover:text-slate-800"
             )}
           >
-            <Icon className={cn("size-5", isActive && "stroke-[2.4]")} />
-            <span className={cn("text-[10px]", isActive ? "font-bold" : "font-medium")}>
+            {isActive && (
+              <motion.span
+                layoutId="yp-customer-tab"
+                transition={YP_PILL_SPRING}
+                className="absolute inset-0 rounded-xl bg-[#ECF3FF]"
+              />
+            )}
+            <Icon className={cn("relative z-10 size-5", isActive && "stroke-[2.4]")} />
+            <span className={cn("relative z-10 text-[10px]", isActive ? "font-bold" : "font-medium")}>
               {item.label}
             </span>
-          </button>
+          </motion.button>
         );
       })}
     </nav>
@@ -205,7 +221,7 @@ export function CustomerHomeScreen({
   };
 
   return (
-    <div className="yp-screen-enter flex h-full w-full flex-col bg-white">
+    <div className="flex h-full w-full flex-col bg-white">
       {/* Header */}
       <header className="flex shrink-0 items-center justify-between px-4 pt-3 pb-2">
         <YpHeaderLockup />
@@ -232,13 +248,20 @@ export function CustomerHomeScreen({
             type="button"
             onClick={() => onChangeSearch({ mode: "rent", pickupLocation: "Miami, FL" })}
             className={cn(
-              "h-9 rounded-lg text-[13px] font-semibold transition",
+              "relative h-9 rounded-lg text-[13px] font-semibold transition-colors",
               search.mode === "rent"
-                ? "bg-[#0E51D9] text-white shadow-sm"
+                ? "text-white"
                 : "text-slate-600 hover:text-[#0A1633]"
             )}
           >
-            Rent a Car
+            {search.mode === "rent" && (
+              <motion.span
+                layoutId="yp-home-mode"
+                transition={YP_PILL_SPRING}
+                className="absolute inset-0 rounded-lg bg-[#0E51D9] shadow-sm"
+              />
+            )}
+            <span className="relative z-10">Rent a Car</span>
           </button>
           <button
             type="button"
@@ -249,13 +272,20 @@ export function CustomerHomeScreen({
               })
             }
             className={cn(
-              "h-9 rounded-lg text-[13px] font-semibold transition",
+              "relative h-9 rounded-lg text-[13px] font-semibold transition-colors",
               search.mode === "airport"
-                ? "bg-[#0E51D9] text-white shadow-sm"
+                ? "text-white"
                 : "text-slate-600 hover:text-[#0A1633]"
             )}
           >
-            Airport Pickup
+            {search.mode === "airport" && (
+              <motion.span
+                layoutId="yp-home-mode"
+                transition={YP_PILL_SPRING}
+                className="absolute inset-0 rounded-lg bg-[#0E51D9] shadow-sm"
+              />
+            )}
+            <span className="relative z-10">Airport Pickup</span>
           </button>
         </div>
 
@@ -320,51 +350,62 @@ export function CustomerHomeScreen({
             </button>
           </div>
 
-          {dateSheetOpen && (
-            <div className="border-t border-slate-100 bg-slate-50/70 px-3.5 py-3">
-              <div className="grid grid-cols-2 gap-2.5">
-                <label className="block">
-                  <span className="text-[10px] font-semibold text-slate-500">Pickup</span>
-                  <input
-                    type="date"
-                    value={search.pickupDate}
-                    onChange={(e) => {
-                      const next = e.target.value;
-                      onChangeSearch({
-                        pickupDate: next,
-                        days: calcDays(next, search.returnDate),
-                      });
-                    }}
-                    className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-[12px] text-[#0A1633] tabular-nums"
-                  />
-                </label>
-                <label className="block">
-                  <span className="text-[10px] font-semibold text-slate-500">Return</span>
-                  <input
-                    type="date"
-                    value={search.returnDate}
-                    onChange={(e) => {
-                      const next = e.target.value;
-                      onChangeSearch({
-                        returnDate: next,
-                        days: calcDays(search.pickupDate, next),
-                      });
-                    }}
-                    className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-[12px] text-[#0A1633] tabular-nums"
-                  />
-                </label>
-              </div>
-            </div>
-          )}
+          <AnimatePresence initial={false}>
+            {dateSheetOpen && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.22, ease: YP_EASE }}
+                className="overflow-hidden border-t border-slate-100 bg-slate-50/70"
+              >
+                <div className="px-3.5 py-3">
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <label className="block">
+                      <span className="text-[10px] font-semibold text-slate-500">Pickup</span>
+                      <input
+                        type="date"
+                        value={search.pickupDate}
+                        onChange={(e) => {
+                          const next = e.target.value;
+                          onChangeSearch({
+                            pickupDate: next,
+                            days: calcDays(next, search.returnDate),
+                          });
+                        }}
+                        className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-[12px] text-[#0A1633] tabular-nums"
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="text-[10px] font-semibold text-slate-500">Return</span>
+                      <input
+                        type="date"
+                        value={search.returnDate}
+                        onChange={(e) => {
+                          const next = e.target.value;
+                          onChangeSearch({
+                            returnDate: next,
+                            days: calcDays(search.pickupDate, next),
+                          });
+                        }}
+                        className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-[12px] text-[#0A1633] tabular-nums"
+                      />
+                    </label>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.97 }}
           onClick={onSearchVehicles}
           className={cn(PRIMARY_BTN, "mt-3.5")}
         >
           Search Vehicles
-        </button>
+        </motion.button>
 
         {/* Popular Vehicles */}
         <div className="mt-5 flex items-center justify-between">
@@ -380,9 +421,10 @@ export function CustomerHomeScreen({
 
         <div className="no-scrollbar mt-2.5 flex gap-3 overflow-x-auto pb-1">
           {vehicles.slice(0, 3).map((car) => (
-            <button
+            <motion.button
               key={car.id}
               type="button"
+              whileTap={{ scale: 0.97 }}
               onClick={() => onSelectVehicle(car.id)}
               className="group w-[184px] shrink-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white text-left shadow-sm transition hover:border-[#0E51D9]/40"
             >
@@ -409,7 +451,7 @@ export function CustomerHomeScreen({
                   </span>
                 </div>
               </div>
-            </button>
+            </motion.button>
           ))}
         </div>
       </div>
@@ -463,7 +505,7 @@ export function VehicleListScreen({
   ];
 
   return (
-    <div className="yp-screen-enter relative flex h-full w-full flex-col bg-white">
+    <div className="relative flex h-full w-full flex-col bg-white">
       {/* Header */}
       <header className="shrink-0 border-b border-slate-100 px-4 pt-3 pb-3">
         <div className="relative flex items-center justify-center">
@@ -494,13 +536,20 @@ export function VehicleListScreen({
                 type="button"
                 onClick={() => setCategory(cat)}
                 className={cn(
-                  "h-8 shrink-0 rounded-full px-4 text-[12px] font-semibold transition",
+                  "relative h-8 shrink-0 rounded-full px-4 text-[12px] font-semibold transition-colors",
                   active
-                    ? "bg-[#0E51D9] text-white shadow-sm"
+                    ? "text-white"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 )}
               >
-                {cat}
+                {active && (
+                  <motion.span
+                    layoutId="yp-list-category"
+                    transition={YP_PILL_SPRING}
+                    className="absolute inset-0 rounded-full bg-[#0E51D9] shadow-sm"
+                  />
+                )}
+                <span className="relative z-10">{cat}</span>
               </button>
             );
           })}
@@ -526,10 +575,15 @@ export function VehicleListScreen({
             </button>
           </div>
         ) : (
-          filtered.map((car) => {
+          filtered.map((car, idx) => {
             const liked = favoriteIds.includes(car.id);
             return (
-              <div
+              <motion.div
+                layout
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.24, delay: Math.min(idx * 0.035, 0.18), ease: YP_EASE }}
+                whileTap={{ scale: 0.985 }}
                 key={car.id}
                 role="button"
                 tabIndex={0}
@@ -537,7 +591,7 @@ export function VehicleListScreen({
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") onSelectVehicle(car.id);
                 }}
-                className="flex cursor-pointer items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-[0_2px_10px_rgba(15,23,42,0.04)] transition hover:border-[#0E51D9]/40"
+                className="flex cursor-pointer items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-[0_2px_10px_rgba(15,23,42,0.04)] transition-colors hover:border-[#0E51D9]/40"
               >
                 <div className="h-[78px] w-[112px] shrink-0 overflow-hidden rounded-xl bg-slate-50">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -584,7 +638,7 @@ export function VehicleListScreen({
                     <span className="text-[11px] font-medium text-slate-500">/ week</span>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             );
           })
         )}
@@ -611,9 +665,24 @@ export function VehicleListScreen({
       </div>
 
       {/* Slide-up filter/sort sheet */}
+      <AnimatePresence>
       {sheet && (
-        <div className="absolute inset-0 z-20 flex flex-col justify-end bg-slate-950/35">
-          <div className="rounded-t-3xl bg-white p-5 shadow-2xl">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          onClick={() => setSheet(null)}
+          className="absolute inset-0 z-20 flex flex-col justify-end bg-slate-950/35"
+        >
+          <motion.div
+            initial={{ y: "100%" }}
+            animate={{ y: 0 }}
+            exit={{ y: "100%" }}
+            transition={YP_SPRING}
+            onClick={(e) => e.stopPropagation()}
+            className="rounded-t-3xl bg-white p-5 shadow-2xl"
+          >
             <div className="mb-4 flex items-center justify-between">
               <h3 className="text-[16px] font-extrabold text-[#0A1633]">
                 {sheet === "filter" ? "Filter Vehicles" : "Sort Vehicles"}
@@ -691,9 +760,10 @@ export function VehicleListScreen({
                 ))}
               </div>
             )}
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -720,7 +790,7 @@ export function VehicleDetailsScreen({
   }, [vehicle.id]);
 
   return (
-    <div className="yp-screen-enter flex h-full w-full flex-col bg-white">
+    <div className="flex h-full w-full flex-col bg-white">
       {/* Header */}
       <header className="flex shrink-0 items-center justify-between px-4 pt-3 pb-2">
         <button
@@ -734,30 +804,46 @@ export function VehicleDetailsScreen({
         <h1 className="text-[17px] font-extrabold tracking-tight text-[#0A1633]">
           Vehicle Details
         </h1>
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.8 }}
           onClick={onToggleFavorite}
           aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
           className="flex size-10 items-center justify-center rounded-full hover:bg-slate-100"
         >
-          <Heart
-            className={cn(
-              "size-5",
-              isFavorite ? "fill-rose-500 text-rose-500" : "text-slate-600"
-            )}
-          />
-        </button>
+          <motion.span
+            key={isFavorite ? "fav" : "unfav"}
+            initial={{ scale: 0.7 }}
+            animate={{ scale: 1 }}
+            transition={YP_POP_SPRING}
+            className="flex items-center justify-center"
+          >
+            <Heart
+              className={cn(
+                "size-5 transition-colors",
+                isFavorite ? "fill-rose-500 text-rose-500" : "text-slate-600"
+              )}
+            />
+          </motion.span>
+        </motion.button>
       </header>
 
       <div className="no-scrollbar flex-1 overflow-y-auto px-4 pb-4">
         {/* Hero photo */}
         <div className="relative overflow-hidden rounded-2xl bg-slate-100">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={gallery[activeIdx] ?? vehicle.imageUrl}
-            alt={vehicle.name}
-            className="h-[195px] w-full object-cover"
-          />
+          <AnimatePresence mode="wait" initial={false}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <motion.img
+              key={gallery[activeIdx] ?? vehicle.imageUrl}
+              src={gallery[activeIdx] ?? vehicle.imageUrl}
+              alt={vehicle.name}
+              initial={{ opacity: 0.25, scale: 1.02 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0.25 }}
+              transition={{ duration: 0.2, ease: YP_EASE }}
+              className="h-[195px] w-full object-cover"
+            />
+          </AnimatePresence>
           <span className="tabular-nums absolute right-2.5 bottom-2.5 rounded-full bg-slate-900/70 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
             {activeIdx + 1} / 12
           </span>
@@ -847,13 +933,21 @@ export function VehicleDetailsScreen({
               <ChevronDown className="size-4 text-slate-500" />
             )}
           </button>
-          {termsOpen && (
-            <ul className="mt-2 space-y-1.5 rounded-xl bg-slate-50 p-3 text-[12px] leading-relaxed text-slate-600">
-              <li>• Valid driver&apos;s license &amp; major credit card at pickup</li>
-              <li>• 1,050 miles/week included; fuel returned at same level</li>
-              <li>• Free cancellation up to 24 hours before scheduled pickup</li>
-            </ul>
-          )}
+          <AnimatePresence initial={false}>
+            {termsOpen && (
+              <motion.ul
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.22, ease: YP_EASE }}
+                className="mt-2 space-y-1.5 overflow-hidden rounded-xl bg-slate-50 px-3 text-[12px] leading-relaxed text-slate-600"
+              >
+                <li className="pt-3">• Valid driver&apos;s license &amp; major credit card at pickup</li>
+                <li>• 1,050 miles/week included; fuel returned at same level</li>
+                <li className="pb-3">• Free cancellation up to 24 hours before scheduled pickup</li>
+              </motion.ul>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 
@@ -885,6 +979,12 @@ export function BookingDetailsScreen({
   onBack: () => void;
 }) {
   const [step, setStep] = React.useState<1 | 2>(1);
+  const [stepDir, setStepDir] = React.useState<1 | -1>(1);
+  const goStep = (next: 1 | 2) => {
+    if (next === step) return;
+    setStepDir(next > step ? 1 : -1);
+    setStep(next);
+  };
   const baseAmount = getVehicleRentalSubtotal(vehicle, search.days);
   const addOnsAmount = SEED_ADD_ONS.filter((a) => draft.addOnIds.includes(a.id)).reduce(
     (sum, a) => sum + a.pricePerWeek,
@@ -903,12 +1003,12 @@ export function BookingDetailsScreen({
   };
 
   return (
-    <div className="yp-screen-enter flex h-full w-full flex-col bg-white">
+    <div className="flex h-full w-full flex-col bg-white">
       {/* Header */}
       <header className="relative flex shrink-0 items-center justify-center border-b border-slate-100 px-4 pt-3 pb-3">
         <button
           type="button"
-          onClick={() => (step === 2 ? setStep(1) : onBack())}
+          onClick={() => (step === 2 ? goStep(1) : onBack())}
           aria-label="Back"
           className="absolute left-4 flex size-9 items-center justify-center rounded-full text-[#0A1633] hover:bg-slate-100"
         >
@@ -935,8 +1035,8 @@ export function BookingDetailsScreen({
                 key={s.num}
                 type="button"
                 onClick={() => {
-                  if (s.num === 1) setStep(1);
-                  if (s.num === 2) setStep(2);
+                  if (s.num === 1) goStep(1);
+                  if (s.num === 2) goStep(2);
                   if (s.num === 3) onContinueToPayment();
                 }}
                 className="relative z-10 flex flex-col items-center gap-1"
@@ -967,111 +1067,142 @@ export function BookingDetailsScreen({
 
       {/* Content */}
       <div className="no-scrollbar flex-1 overflow-y-auto px-4 pt-2 pb-4">
-        {step === 1 ? (
-          <>
-            <h2 className="text-[14px] font-extrabold text-[#0A1633]">Booking Details</h2>
+        <AnimatePresence mode="wait" initial={false} custom={stepDir}>
+          {step === 1 ? (
+            <motion.div
+              key="booking-step-1"
+              custom={stepDir}
+              variants={YP_STEP_VARIANTS}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.2, ease: YP_EASE }}
+            >
+              <h2 className="text-[14px] font-extrabold text-[#0A1633]">Booking Details</h2>
 
-            {/* Vehicle Card */}
-            <div className="mt-2.5 flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-sm">
-              <div className="h-14 w-24 shrink-0 overflow-hidden rounded-xl bg-slate-50">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={vehicle.imageUrl}
-                  alt={vehicle.name}
-                  className="h-full w-full object-cover"
-                />
-              </div>
-              <div className="min-w-0">
-                <div className="truncate text-[14px] font-extrabold text-[#0A1633]">
-                  {vehicle.name}
+              {/* Vehicle Card */}
+              <div className="mt-2.5 flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-sm">
+                <div className="h-14 w-24 shrink-0 overflow-hidden rounded-xl bg-slate-50">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={vehicle.imageUrl}
+                    alt={vehicle.name}
+                    className="h-full w-full object-cover"
+                  />
                 </div>
-                <div className="text-[12px] text-slate-500">
-                  {vehicle.category} · {vehicle.seats} Seats · Auto
+                <div className="min-w-0">
+                  <div className="truncate text-[14px] font-extrabold text-[#0A1633]">
+                    {vehicle.name}
+                  </div>
+                  <div className="text-[12px] text-slate-500">
+                    {vehicle.category} · {vehicle.seats} Seats · Auto
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* Pickup / Return block */}
-            <div className="mt-3 space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-3.5">
-              <div className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 size-4 shrink-0 text-[#0E51D9]" />
-                <div>
-                  <div className="text-[11px] font-semibold text-slate-400">Pickup</div>
-                  <div className="text-[13px] font-bold text-[#0A1633]">
-                    {search.pickupLocation}
+              {/* Pickup / Return block */}
+              <div className="mt-3 space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-3.5">
+                <div className="flex items-start gap-2.5">
+                  <MapPin className="mt-0.5 size-4 shrink-0 text-[#0E51D9]" />
+                  <div>
+                    <div className="text-[11px] font-semibold text-slate-400">Pickup</div>
+                    <div className="text-[13px] font-bold text-[#0A1633]">
+                      {search.pickupLocation}
+                    </div>
+                    <div className="tabular-nums text-[11px] text-slate-500">
+                      {formatWeekdayDate(search.pickupDate)} · 10:00 AM
+                    </div>
                   </div>
-                  <div className="tabular-nums text-[11px] text-slate-500">
-                    {formatWeekdayDate(search.pickupDate)} · 10:00 AM
+                </div>
+                <div className="h-px bg-slate-200/80" />
+                <div className="flex items-start gap-2.5">
+                  <MapPin className="mt-0.5 size-4 shrink-0 text-[#0B2253]" />
+                  <div>
+                    <div className="text-[11px] font-semibold text-slate-400">Return</div>
+                    <div className="text-[13px] font-bold text-[#0A1633]">
+                      {search.returnLocation}
+                    </div>
+                    <div className="tabular-nums text-[11px] text-slate-500">
+                      {formatWeekdayDate(search.returnDate)} · 10:00 AM
+                    </div>
                   </div>
                 </div>
               </div>
-              <div className="h-px bg-slate-200/80" />
-              <div className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 size-4 shrink-0 text-[#0B2253]" />
-                <div>
-                  <div className="text-[11px] font-semibold text-slate-400">Return</div>
-                  <div className="text-[13px] font-bold text-[#0A1633]">
-                    {search.returnLocation}
-                  </div>
-                  <div className="tabular-nums text-[11px] text-slate-500">
-                    {formatWeekdayDate(search.returnDate)} · 10:00 AM
-                  </div>
-                </div>
-              </div>
-            </div>
-          </>
-        ) : (
-          <>
-            <h2 className="text-[14px] font-extrabold text-[#0A1633]">
-              Optional Add-ons
-            </h2>
-            <p className="mt-0.5 text-[12px] text-slate-500">
-              Customize your trip with protection and extras.
-            </p>
-            <div className="mt-3 space-y-2.5">
-              {SEED_ADD_ONS.map((addon) => {
-                const checked = draft.addOnIds.includes(addon.id);
-                return (
-                  <button
-                    key={addon.id}
-                    type="button"
-                    onClick={() => toggleAddOn(addon.id)}
-                    className={cn(
-                      "flex w-full items-start gap-3 rounded-2xl border p-3.5 text-left transition",
-                      checked
-                        ? "border-[#0E51D9] bg-[#F4F8FF]"
-                        : "border-slate-200 bg-white hover:bg-slate-50"
-                    )}
-                  >
-                    <span
+            </motion.div>
+          ) : (
+            <motion.div
+              key="booking-step-2"
+              custom={stepDir}
+              variants={YP_STEP_VARIANTS}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.2, ease: YP_EASE }}
+            >
+              <h2 className="text-[14px] font-extrabold text-[#0A1633]">
+                Optional Add-ons
+              </h2>
+              <p className="mt-0.5 text-[12px] text-slate-500">
+                Customize your trip with protection and extras.
+              </p>
+              <div className="mt-3 space-y-2.5">
+                {SEED_ADD_ONS.map((addon) => {
+                  const checked = draft.addOnIds.includes(addon.id);
+                  return (
+                    <motion.button
+                      key={addon.id}
+                      type="button"
+                      whileTap={{ scale: 0.985 }}
+                      onClick={() => toggleAddOn(addon.id)}
                       className={cn(
-                        "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md border",
+                        "flex w-full items-start gap-3 rounded-2xl border p-3.5 text-left transition-colors",
                         checked
-                          ? "border-[#0E51D9] bg-[#0E51D9] text-white"
-                          : "border-slate-300 bg-white"
+                          ? "border-[#0E51D9] bg-[#F4F8FF]"
+                          : "border-slate-200 bg-white hover:bg-slate-50"
                       )}
                     >
-                      {checked && <Check className="size-3.5" />}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[13px] font-bold text-[#0A1633]">
-                          {addon.name}
-                        </span>
-                        <span className="tabular-nums text-[13px] font-extrabold text-[#0E51D9]">
-                          +{formatMoney(addon.pricePerWeek)}
-                        </span>
+                      <span
+                        className={cn(
+                          "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md border transition-colors",
+                          checked
+                            ? "border-[#0E51D9] bg-[#0E51D9] text-white"
+                            : "border-slate-300 bg-white"
+                        )}
+                      >
+                        <AnimatePresence initial={false}>
+                          {checked && (
+                            <motion.span
+                              initial={{ scale: 0.4, opacity: 0 }}
+                              animate={{ scale: 1, opacity: 1 }}
+                              exit={{ scale: 0.4, opacity: 0 }}
+                              transition={YP_POP_SPRING}
+                              className="flex items-center justify-center"
+                            >
+                              <Check className="size-3.5" />
+                            </motion.span>
+                          )}
+                        </AnimatePresence>
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[13px] font-bold text-[#0A1633]">
+                            {addon.name}
+                          </span>
+                          <span className="tabular-nums text-[13px] font-extrabold text-[#0E51D9]">
+                            +{formatMoney(addon.pricePerWeek)}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
+                          {addon.description}
+                        </p>
                       </div>
-                      <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
-                        {addon.description}
-                      </p>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </>
-        )}
+                    </motion.button>
+                  );
+                })}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Rental Summary */}
         <div className="mt-4 border-t border-slate-100 pt-3.5">
@@ -1216,7 +1347,7 @@ export function PaymentScreen({
   ];
 
   return (
-    <div className="yp-screen-enter flex h-full w-full flex-col bg-white">
+    <div className="flex h-full w-full flex-col bg-white">
       <header className="relative flex shrink-0 items-center justify-center border-b border-slate-100 px-4 pt-3 pb-3">
         <button
           type="button"
@@ -1258,11 +1389,21 @@ export function PaymentScreen({
                 </span>
                 <span
                   className={cn(
-                    "flex size-5 items-center justify-center rounded-full border-2",
+                    "flex size-5 items-center justify-center rounded-full border-2 transition-colors",
                     active ? "border-[#0E51D9]" : "border-slate-300"
                   )}
                 >
-                  {active && <span className="size-2.5 rounded-full bg-[#0E51D9]" />}
+                  <AnimatePresence>
+                    {active && (
+                      <motion.span
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        exit={{ scale: 0 }}
+                        transition={YP_POP_SPRING}
+                        className="size-2.5 rounded-full bg-[#0E51D9]"
+                      />
+                    )}
+                  </AnimatePresence>
                 </span>
               </button>
             );
@@ -1355,19 +1496,24 @@ export function ConfirmationScreen({
   };
 
   return (
-    <div className="yp-screen-enter flex h-full w-full flex-col justify-between bg-white px-5 pt-10 pb-6">
+    <div className="flex h-full w-full flex-col justify-between bg-white px-5 pt-10 pb-6">
       <div className="flex flex-col items-center text-center">
         {/* Green check with subtle confetti dots */}
         <div className="relative flex size-24 items-center justify-center">
-          <span className="absolute -top-1 left-4 size-2 rounded-full bg-[#0E51D9]" />
-          <span className="absolute top-3 -right-1 size-2 rounded-full bg-[#F5A623]" />
-          <span className="absolute bottom-2 left-0 size-2 rounded-full bg-emerald-400" />
-          <span className="absolute -bottom-1 right-6 size-1.5 rounded-full bg-rose-400" />
-          <span className="absolute top-0 right-5 size-1.5 rounded-full bg-sky-400" />
-          <span className="absolute bottom-7 -left-2 size-1.5 rounded-full bg-amber-400" />
-          <div className="flex size-20 items-center justify-center rounded-full bg-emerald-500 text-white shadow-[0_10px_28px_rgba(16,185,129,0.38)]">
+          <motion.span initial={{ scale: 0, x: 8, y: 12 }} animate={{ scale: 1, x: 0, y: 0 }} transition={{ ...YP_POP_SPRING, delay: 0.14 }} className="absolute -top-1 left-4 size-2 rounded-full bg-[#0E51D9]" />
+          <motion.span initial={{ scale: 0, x: -10, y: 8 }} animate={{ scale: 1, x: 0, y: 0 }} transition={{ ...YP_POP_SPRING, delay: 0.18 }} className="absolute top-3 -right-1 size-2 rounded-full bg-[#F5A623]" />
+          <motion.span initial={{ scale: 0, x: 12, y: -8 }} animate={{ scale: 1, x: 0, y: 0 }} transition={{ ...YP_POP_SPRING, delay: 0.2 }} className="absolute bottom-2 left-0 size-2 rounded-full bg-emerald-400" />
+          <motion.span initial={{ scale: 0, x: -8, y: -10 }} animate={{ scale: 1, x: 0, y: 0 }} transition={{ ...YP_POP_SPRING, delay: 0.22 }} className="absolute -bottom-1 right-6 size-1.5 rounded-full bg-rose-400" />
+          <motion.span initial={{ scale: 0, x: -8, y: 10 }} animate={{ scale: 1, x: 0, y: 0 }} transition={{ ...YP_POP_SPRING, delay: 0.16 }} className="absolute top-0 right-5 size-1.5 rounded-full bg-sky-400" />
+          <motion.span initial={{ scale: 0, x: 12, y: 4 }} animate={{ scale: 1, x: 0, y: 0 }} transition={{ ...YP_POP_SPRING, delay: 0.24 }} className="absolute bottom-7 -left-2 size-1.5 rounded-full bg-amber-400" />
+          <motion.div
+            initial={{ scale: 0.4, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={YP_POP_SPRING}
+            className="flex size-20 items-center justify-center rounded-full bg-emerald-500 text-white shadow-[0_10px_28px_rgba(16,185,129,0.38)]"
+          >
             <Check className="size-10 stroke-[3]" />
-          </div>
+          </motion.div>
         </div>
 
         <h1 className="mt-5 text-[24px] font-extrabold tracking-tight text-[#0A1633]">
@@ -1441,7 +1587,7 @@ export function CustomerBookingsScreen({
   };
 
   return (
-    <div className="yp-screen-enter flex h-full w-full flex-col bg-white">
+    <div className="flex h-full w-full flex-col bg-white">
       <header className="flex shrink-0 items-center justify-between border-b border-slate-100 px-4 pt-4 pb-3">
         <h1 className="text-[19px] font-extrabold tracking-tight text-[#0A1633]">
           My Bookings
@@ -1456,9 +1602,16 @@ export function CustomerBookingsScreen({
       </header>
 
       <div className="no-scrollbar flex-1 space-y-3 overflow-y-auto px-4 py-3.5">
-        {bookings.map((b) => (
-          <div
+        {bookings.map((b, idx) => (
+          <motion.div
             key={b.id}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: 0.24,
+              delay: Math.min(idx * 0.04, 0.2),
+              ease: YP_EASE,
+            }}
             className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs"
           >
             <div className="flex items-center justify-between gap-2">
@@ -1490,7 +1643,7 @@ export function CustomerBookingsScreen({
                 {formatMoney(b.totalAmount)}
               </span>
             </div>
-          </div>
+          </motion.div>
         ))}
       </div>
 
@@ -1555,7 +1708,7 @@ export function CustomerChatScreen({
   };
 
   return (
-    <div className="yp-screen-enter flex h-full w-full flex-col bg-white">
+    <div className="flex h-full w-full flex-col bg-white">
       <header className="flex shrink-0 items-center gap-3 border-b border-slate-100 px-4 pt-3.5 pb-3">
         <div className="flex size-10 items-center justify-center rounded-full bg-[#0E51D9] text-[13px] font-bold text-white">
           YP
@@ -1570,8 +1723,11 @@ export function CustomerChatScreen({
 
       <div className="no-scrollbar flex-1 space-y-3 overflow-y-auto bg-slate-50/60 px-4 py-4">
         {messages.map((m) => (
-          <div
+          <motion.div
             key={m.id}
+            initial={{ opacity: 0, y: 10, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={YP_SPRING}
             className={cn(
               "flex flex-col",
               m.sender === "user" ? "items-end" : "items-start"
@@ -1588,7 +1744,7 @@ export function CustomerChatScreen({
               {m.text}
             </div>
             <span className="mt-1 text-[10px] text-slate-400 tabular-nums">{m.time}</span>
-          </div>
+          </motion.div>
         ))}
       </div>
 
@@ -1603,13 +1759,14 @@ export function CustomerChatScreen({
           placeholder="Write a message..."
           className="h-10 flex-1 rounded-full border border-slate-200 bg-slate-50 px-4 text-[13px] text-[#0A1633] outline-none focus:border-[#0E51D9] focus:bg-white"
         />
-        <button
+        <motion.button
           type="submit"
+          whileTap={{ scale: 0.92 }}
           aria-label="Send message"
           className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#0E51D9] text-white hover:bg-[#0B43B8]"
         >
           <Send className="size-4" />
-        </button>
+        </motion.button>
       </form>
 
       <CustomerBottomNav active="customer-chat" onNavigate={onNavigate} />
@@ -1636,7 +1793,7 @@ export function CustomerProfileScreen({
     .toUpperCase();
 
   return (
-    <div className="yp-screen-enter flex h-full w-full flex-col bg-white">
+    <div className="flex h-full w-full flex-col bg-white">
       <header className="shrink-0 border-b border-slate-100 px-4 pt-4 pb-3">
         <h1 className="text-[19px] font-extrabold tracking-tight text-[#0A1633]">
           Profile

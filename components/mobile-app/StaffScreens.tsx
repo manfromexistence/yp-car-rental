@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -23,6 +24,7 @@ import {
 import { cn } from "@/lib/utils";
 import type { Vehicle } from "@/lib/types";
 import { YpHeaderLockup } from "./Logo";
+import { YP_EASE, YP_POP_SPRING, YP_SPRING, YP_STEP_VARIANTS } from "./motion";
 import type { InspectionState, ScreenId } from "./types";
 
 const PRIMARY_BTN =
@@ -92,7 +94,7 @@ export function StaffHomeScreen({
   ];
 
   return (
-    <div className="yp-screen-enter flex h-full w-full flex-col bg-white">
+    <div className="flex h-full w-full flex-col bg-white">
       <header className="flex shrink-0 items-center justify-between px-4 pt-3 pb-2">
         <YpHeaderLockup />
         <button
@@ -126,15 +128,19 @@ export function StaffHomeScreen({
 
         {/* 2x2 tinted KPI grid */}
         <div className="mt-2.5 grid grid-cols-2 gap-2.5">
-          {kpis.map((k) => {
+          {kpis.map((k, idx) => {
             const Icon = k.icon;
             return (
-              <button
+              <motion.button
                 key={k.label}
                 type="button"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.26, delay: idx * 0.045, ease: YP_EASE }}
+                whileTap={{ scale: 0.96 }}
                 onClick={onOpenInspection}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-2xl px-3 py-3.5 text-left transition active:scale-[0.98]",
+                  "flex items-center gap-2.5 rounded-2xl px-3 py-3.5 text-left",
                   k.bg
                 )}
               >
@@ -154,7 +160,7 @@ export function StaffHomeScreen({
                     {k.label}
                   </div>
                 </div>
-              </button>
+              </motion.button>
             );
           })}
         </div>
@@ -200,14 +206,17 @@ export function StaffHomeScreen({
           <span className="text-[10px] font-medium">Bookings</span>
         </button>
 
-        <button
+        <motion.button
           type="button"
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.92 }}
+          transition={YP_POP_SPRING}
           onClick={onOpenInspection}
           aria-label="Scan vehicle QR to inspect"
-          className="-mt-6 flex size-13 items-center justify-center rounded-full border-4 border-white bg-[#0E51D9] text-white shadow-[0_8px_20px_rgba(14,81,217,0.4)] transition active:scale-95 hover:bg-[#0B43B8]"
+          className="-mt-6 flex size-13 items-center justify-center rounded-full border-4 border-white bg-[#0E51D9] text-white shadow-[0_8px_20px_rgba(14,81,217,0.4)] hover:bg-[#0B43B8]"
         >
           <QrCode className="size-6" />
-        </button>
+        </motion.button>
 
         <button
           type="button"
@@ -243,6 +252,12 @@ export function StaffInspectionScreen({
   onComplete: () => void;
   onBack: () => void;
 }) {
+  const [stepDir, setStepDir] = React.useState<1 | -1>(1);
+  const goToStep = (next: 1 | 2 | 3 | 4) => {
+    if (next === inspection.step) return;
+    setStepDir(next > inspection.step ? 1 : -1);
+    onChangeInspection({ step: next });
+  };
   const [checklist, setChecklist] = React.useState<Record<string, boolean>>({
     "Exterior paint & panels": true,
     "Tires & brake tread": true,
@@ -275,22 +290,20 @@ export function StaffInspectionScreen({
 
   const handleNext = () => {
     if (inspection.step < 4) {
-      onChangeInspection({
-        step: (inspection.step + 1) as 1 | 2 | 3 | 4,
-      });
+      goToStep((inspection.step + 1) as 1 | 2 | 3 | 4);
     } else {
       onComplete();
     }
   };
 
   return (
-    <div className="yp-screen-enter flex h-full w-full flex-col bg-white">
+    <div className="flex h-full w-full flex-col bg-white">
       <header className="relative flex shrink-0 items-center justify-center border-b border-slate-100 px-4 pt-3 pb-3">
         <button
           type="button"
           onClick={() => {
             if (inspection.step > 1) {
-              onChangeInspection({ step: (inspection.step - 1) as 1 | 2 | 3 | 4 });
+              goToStep((inspection.step - 1) as 1 | 2 | 3 | 4);
             } else {
               onBack();
             }
@@ -316,7 +329,7 @@ export function StaffInspectionScreen({
               <button
                 key={s.num}
                 type="button"
-                onClick={() => onChangeInspection({ step: s.num })}
+                onClick={() => goToStep(s.num)}
                 className="relative z-10 flex flex-col items-center gap-1"
               >
                 <span
@@ -364,189 +377,271 @@ export function StaffInspectionScreen({
           </div>
         </div>
 
-        {inspection.step === 1 && (
-          <div className="mt-4 space-y-4">
-            {/* Mileage */}
-            <div>
-              <label className="text-[12px] font-bold text-[#0A1633]">
-                Current Mileage <span className="text-rose-500">*</span>
-              </label>
-              <input
-                type="text"
-                value={inspection.mileage}
-                onChange={(e) => onChangeInspection({ mileage: e.target.value })}
-                className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-[14px] font-semibold text-[#0A1633] tabular-nums outline-none focus:border-[#0E51D9] focus:ring-2 focus:ring-[#0E51D9]/15"
-              />
-            </div>
-
-            {/* Fuel Level green bar slider */}
-            <div>
-              <div className="flex items-center justify-between">
+        <AnimatePresence mode="wait" initial={false} custom={stepDir}>
+          {inspection.step === 1 && (
+            <motion.div
+              key="inspection-step-1"
+              custom={stepDir}
+              variants={YP_STEP_VARIANTS}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.2, ease: YP_EASE }}
+              className="mt-4 space-y-4"
+            >
+              {/* Mileage */}
+              <div>
                 <label className="text-[12px] font-bold text-[#0A1633]">
-                  Fuel Level <span className="text-rose-500">*</span>
+                  Current Mileage <span className="text-rose-500">*</span>
                 </label>
-                <span className="tabular-nums text-[13px] font-extrabold text-emerald-700">
-                  {inspection.fuelLevel}%
-                </span>
-              </div>
-              <div className="relative mt-2 h-3 w-full overflow-hidden rounded-full bg-slate-200">
-                <div
-                  className="h-full rounded-full bg-emerald-500 transition-all"
-                  style={{ width: `${inspection.fuelLevel}%` }}
-                />
                 <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  step={5}
-                  value={inspection.fuelLevel}
-                  onChange={(e) =>
-                    onChangeInspection({ fuelLevel: Number(e.target.value) })
-                  }
-                  aria-label="Fuel Level"
-                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                  type="text"
+                  value={inspection.mileage}
+                  onChange={(e) => onChangeInspection({ mileage: e.target.value })}
+                  className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-[14px] font-semibold text-[#0A1633] tabular-nums outline-none focus:border-[#0E51D9] focus:ring-2 focus:ring-[#0E51D9]/15"
                 />
               </div>
-            </div>
 
-            {/* Vehicle Condition 3-card selector */}
-            <div>
-              <div className="text-[12px] font-bold text-[#0A1633]">
-                Vehicle Condition
+              {/* Fuel Level green bar slider */}
+              <div>
+                <div className="flex items-center justify-between">
+                  <label className="text-[12px] font-bold text-[#0A1633]">
+                    Fuel Level <span className="text-rose-500">*</span>
+                  </label>
+                  <span className="tabular-nums text-[13px] font-extrabold text-emerald-700">
+                    {inspection.fuelLevel}%
+                  </span>
+                </div>
+                <div className="relative mt-2 h-3 w-full overflow-hidden rounded-full bg-slate-200">
+                  <motion.div
+                    className="h-full rounded-full bg-emerald-500"
+                    initial={false}
+                    animate={{ width: `${inspection.fuelLevel}%` }}
+                    transition={YP_SPRING}
+                  />
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={5}
+                    value={inspection.fuelLevel}
+                    onChange={(e) =>
+                      onChangeInspection({ fuelLevel: Number(e.target.value) })
+                    }
+                    aria-label="Fuel Level"
+                    className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                  />
+                </div>
               </div>
-              <div className="mt-2 grid grid-cols-3 gap-2">
-                {conditionOptions.map((opt) => {
-                  const Icon = opt.icon;
-                  const active = inspection.condition === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => onChangeInspection({ condition: opt.id })}
-                      className={cn(
-                        "flex flex-col items-center justify-center rounded-xl border py-3 px-2 text-center transition",
-                        active && opt.id === "Good" && "border-emerald-500 bg-emerald-50 text-emerald-700",
-                        active && opt.id === "Minor Issue" && "border-amber-500 bg-amber-50 text-amber-700",
-                        active && opt.id === "Damage" && "border-rose-500 bg-rose-50 text-rose-700",
-                        !active && "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                      )}
-                    >
-                      <span
+
+              {/* Vehicle Condition 3-card selector */}
+              <div>
+                <div className="text-[12px] font-bold text-[#0A1633]">
+                  Vehicle Condition
+                </div>
+                <div className="mt-2 grid grid-cols-3 gap-2">
+                  {conditionOptions.map((opt) => {
+                    const Icon = opt.icon;
+                    const active = inspection.condition === opt.id;
+                    return (
+                      <motion.button
+                        key={opt.id}
+                        type="button"
+                        whileTap={{ scale: 0.96 }}
+                        onClick={() => onChangeInspection({ condition: opt.id })}
                         className={cn(
-                          "flex size-7 items-center justify-center rounded-full",
-                          active && opt.id === "Good" && "bg-emerald-500 text-white",
-                          active && opt.id === "Minor Issue" && "bg-amber-500 text-white",
-                          active && opt.id === "Damage" && "bg-rose-500 text-white",
-                          !active && "bg-slate-100 text-slate-500"
+                          "flex flex-col items-center justify-center rounded-xl border py-3 px-2 text-center transition-colors",
+                          active && opt.id === "Good" && "border-emerald-500 bg-emerald-50 text-emerald-700",
+                          active && opt.id === "Minor Issue" && "border-amber-500 bg-amber-50 text-amber-700",
+                          active && opt.id === "Damage" && "border-rose-500 bg-rose-50 text-rose-700",
+                          !active && "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                         )}
                       >
-                        <Icon className="size-4" />
-                      </span>
-                      <span className="mt-1.5 text-[11px] font-bold whitespace-nowrap">
-                        {opt.id}
-                      </span>
-                    </button>
-                  );
-                })}
+                        <motion.span
+                          key={active ? "active" : "inactive"}
+                          initial={active ? { scale: 0.72 } : false}
+                          animate={{ scale: 1 }}
+                          transition={YP_POP_SPRING}
+                          className={cn(
+                            "flex size-7 items-center justify-center rounded-full",
+                            active && opt.id === "Good" && "bg-emerald-500 text-white",
+                            active && opt.id === "Minor Issue" && "bg-amber-500 text-white",
+                            active && opt.id === "Damage" && "bg-rose-500 text-white",
+                            !active && "bg-slate-100 text-slate-500"
+                          )}
+                        >
+                          <Icon className="size-4" />
+                        </motion.span>
+                        <span className="mt-1.5 text-[11px] font-bold whitespace-nowrap">
+                          {opt.id}
+                        </span>
+                      </motion.button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          </div>
-        )}
+            </motion.div>
+          )}
 
-        {inspection.step === 2 && (
-          <div className="mt-4 space-y-2.5">
-            <h2 className="text-[13px] font-extrabold text-[#0A1633]">
-              Condition Checklist
-            </h2>
-            {Object.entries(checklist).map(([label, checked]) => (
-              <button
-                key={label}
-                type="button"
-                onClick={() =>
-                  setChecklist((prev) => ({ ...prev, [label]: !prev[label] }))
-                }
-                className={cn(
-                  "flex w-full items-center justify-between rounded-xl border px-3.5 py-3 text-left text-[13px] font-semibold",
-                  checked
-                    ? "border-emerald-300 bg-emerald-50/60 text-emerald-900"
-                    : "border-slate-200 bg-white text-slate-700"
-                )}
-              >
-                <span>{label}</span>
-                <span
-                  className={cn(
-                    "flex size-5 items-center justify-center rounded-md",
-                    checked ? "bg-emerald-500 text-white" : "border border-slate-300"
-                  )}
-                >
-                  {checked && <Check className="size-3.5" />}
-                </span>
-              </button>
-            ))}
-            <textarea
-              rows={3}
-              placeholder="Optional inspection notes..."
-              value={inspection.notes}
-              onChange={(e) => onChangeInspection({ notes: e.target.value })}
-              className="mt-2 w-full rounded-xl border border-slate-200 bg-white p-3 text-[13px] text-[#0A1633] outline-none focus:border-[#0E51D9]"
-            />
-          </div>
-        )}
-
-        {inspection.step === 3 && (
-          <div className="mt-4">
-            <h2 className="text-[13px] font-extrabold text-[#0A1633]">
-              Walkaround Photos
-            </h2>
-            <p className="mt-0.5 text-[12px] text-slate-500">
-              Tap each angle to mark captured.
-            </p>
-            <div className="mt-3 grid grid-cols-2 gap-2.5">
-              {Object.entries(photoSlots).map(([slot, captured]) => (
-                <button
-                  key={slot}
+          {inspection.step === 2 && (
+            <motion.div
+              key="inspection-step-2"
+              custom={stepDir}
+              variants={YP_STEP_VARIANTS}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.2, ease: YP_EASE }}
+              className="mt-4 space-y-2.5"
+            >
+              <h2 className="text-[13px] font-extrabold text-[#0A1633]">
+                Condition Checklist
+              </h2>
+              {Object.entries(checklist).map(([label, checked]) => (
+                <motion.button
+                  key={label}
                   type="button"
+                  whileTap={{ scale: 0.985 }}
                   onClick={() =>
-                    setPhotoSlots((prev) => ({ ...prev, [slot]: !prev[slot] }))
+                    setChecklist((prev) => ({ ...prev, [label]: !prev[label] }))
                   }
                   className={cn(
-                    "flex h-28 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed transition",
-                    captured
-                      ? "border-emerald-400 bg-emerald-50/70 text-emerald-700"
-                      : "border-slate-200 bg-slate-50 text-slate-500 hover:border-[#0E51D9]"
+                    "flex w-full items-center justify-between rounded-xl border px-3.5 py-3 text-left text-[13px] font-semibold transition-colors",
+                    checked
+                      ? "border-emerald-300 bg-emerald-50/60 text-emerald-900"
+                      : "border-slate-200 bg-white text-slate-700"
                   )}
                 >
-                  {captured ? (
-                    <Check className="size-6" />
-                  ) : (
-                    <Camera className="size-6" />
-                  )}
-                  <span className="text-[12px] font-bold">{slot}</span>
-                </button>
+                  <span>{label}</span>
+                  <span
+                    className={cn(
+                      "flex size-5 items-center justify-center rounded-md transition-colors",
+                      checked ? "bg-emerald-500 text-white" : "border border-slate-300"
+                    )}
+                  >
+                    <AnimatePresence initial={false}>
+                      {checked && (
+                        <motion.span
+                          initial={{ scale: 0.4, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          exit={{ scale: 0.4, opacity: 0 }}
+                          transition={YP_POP_SPRING}
+                          className="flex items-center justify-center"
+                        >
+                          <Check className="size-3.5" />
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
+                  </span>
+                </motion.button>
               ))}
-            </div>
-          </div>
-        )}
+              <textarea
+                rows={3}
+                placeholder="Optional inspection notes..."
+                value={inspection.notes}
+                onChange={(e) => onChangeInspection({ notes: e.target.value })}
+                className="mt-2 w-full rounded-xl border border-slate-200 bg-white p-3 text-[13px] text-[#0A1633] outline-none focus:border-[#0E51D9]"
+              />
+            </motion.div>
+          )}
 
-        {inspection.step === 4 && (
-          <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-center">
-            <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-emerald-500 text-white">
-              <Check className="size-7 stroke-[2.6]" />
-            </div>
-            <h2 className="mt-3 text-[16px] font-extrabold text-[#0A1633]">
-              Ready to Submit
-            </h2>
-            <div className="mt-3 space-y-1.5 text-[12px] text-slate-700 tabular-nums">
-              <div>Mileage: <strong>{inspection.mileage}</strong></div>
-              <div>Fuel Level: <strong>{inspection.fuelLevel}%</strong></div>
-              <div>Condition: <strong>{inspection.condition}</strong></div>
-              <div>
-                Photos Captured:{" "}
-                <strong>{Object.values(photoSlots).filter(Boolean).length} / 4</strong>
+          {inspection.step === 3 && (
+            <motion.div
+              key="inspection-step-3"
+              custom={stepDir}
+              variants={YP_STEP_VARIANTS}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.2, ease: YP_EASE }}
+              className="mt-4"
+            >
+              <h2 className="text-[13px] font-extrabold text-[#0A1633]">
+                Walkaround Photos
+              </h2>
+              <p className="mt-0.5 text-[12px] text-slate-500">
+                Tap each angle to mark captured.
+              </p>
+              <div className="mt-3 grid grid-cols-2 gap-2.5">
+                {Object.entries(photoSlots).map(([slot, captured]) => (
+                  <motion.button
+                    key={slot}
+                    type="button"
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() =>
+                      setPhotoSlots((prev) => ({ ...prev, [slot]: !prev[slot] }))
+                    }
+                    className={cn(
+                      "flex h-28 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed transition-colors",
+                      captured
+                        ? "border-emerald-400 bg-emerald-50/70 text-emerald-700"
+                        : "border-slate-200 bg-slate-50 text-slate-500 hover:border-[#0E51D9]"
+                    )}
+                  >
+                    <AnimatePresence mode="wait" initial={false}>
+                      {captured ? (
+                        <motion.span
+                          key="captured"
+                          initial={{ scale: 0.5, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          exit={{ scale: 0.5, opacity: 0 }}
+                          transition={YP_POP_SPRING}
+                        >
+                          <Check className="size-6" />
+                        </motion.span>
+                      ) : (
+                        <motion.span
+                          key="empty"
+                          initial={{ scale: 0.85, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          exit={{ scale: 0.85, opacity: 0 }}
+                          transition={{ duration: 0.14 }}
+                        >
+                          <Camera className="size-6" />
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
+                    <span className="text-[12px] font-bold">{slot}</span>
+                  </motion.button>
+                ))}
               </div>
-            </div>
-          </div>
-        )}
+            </motion.div>
+          )}
+
+          {inspection.step === 4 && (
+            <motion.div
+              key="inspection-step-4"
+              custom={stepDir}
+              variants={YP_STEP_VARIANTS}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.2, ease: YP_EASE }}
+              className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-center"
+            >
+              <motion.div
+                initial={{ scale: 0.55, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={YP_POP_SPRING}
+                className="mx-auto flex size-14 items-center justify-center rounded-full bg-emerald-500 text-white"
+              >
+                <Check className="size-7 stroke-[2.6]" />
+              </motion.div>
+              <h2 className="mt-3 text-[16px] font-extrabold text-[#0A1633]">
+                Ready to Submit
+              </h2>
+              <div className="mt-3 space-y-1.5 text-[12px] text-slate-700 tabular-nums">
+                <div>Mileage: <strong>{inspection.mileage}</strong></div>
+                <div>Fuel Level: <strong>{inspection.fuelLevel}%</strong></div>
+                <div>Condition: <strong>{inspection.condition}</strong></div>
+                <div>
+                  Photos Captured:{" "}
+                  <strong>{Object.values(photoSlots).filter(Boolean).length} / 4</strong>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       <div className="yp-safe-bottom shrink-0 border-t border-slate-100 bg-white px-4 pt-3 pb-3">

@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -108,6 +109,10 @@ export function AdminSidebar({
   ...props
 }: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname() || "/admin";
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
   const bookings = useAppStore((s) => s.bookings);
   const pendingBookings = bookings.filter(
     (b) => b.status === "Pending" || b.status === "Confirmed" || b.status === "Active"
@@ -161,7 +166,13 @@ export function AdminSidebar({
                     <SidebarMenuItem key={item.url}>
                       <SidebarMenuButton
                         render={<Link href={item.url} prefetch={false} />}
-                        tooltip={item.hint ? `${item.title} — ${item.hint}` : item.title}
+                        tooltip={
+                          mounted
+                            ? item.hint
+                              ? `${item.title} — ${item.hint}`
+                              : item.title
+                            : undefined
+                        }
                         aria-current={active ? "page" : undefined}
                         className={cn(ITEM_BASE, active ? ITEM_ACTIVE : ITEM_IDLE)}
                       >
@@ -192,7 +203,7 @@ export function AdminSidebar({
           <SidebarMenuItem>
             <SidebarMenuButton
               render={<Link href="/" prefetch={false} target="_blank" rel="noreferrer" />}
-              tooltip="View Public Site"
+              tooltip={mounted ? "View Public Site" : undefined}
               className={cn(ITEM_BASE, ITEM_IDLE, "group-data-[collapsible=icon]:mx-auto")}
             >
               <ExternalLink className="size-4 shrink-0" />

@@ -1,10 +1,22 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#0E51D9",
+};
 
 export const metadata: Metadata = {
   title: "YP Auto Rental — Unified Mobile App",
   description:
     "YP Auto Rental mobile experience for customers, staff, and admins — search, book, inspect, and manage Miami fleet rentals.",
+  openGraph: {
+    title: "YP Auto Rental — Unified Mobile App",
+    description:
+      "Search, book, inspect, and manage Miami fleet rentals in one unified Customer, Staff, and Admin app.",
+    type: "website",
+  },
 };
 
 export default function RootLayout({

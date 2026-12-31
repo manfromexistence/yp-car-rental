@@ -1,7 +1,5 @@
-import { requireRole } from "@/lib/require-role";
-import { YpAppEntry } from '@/components/shell/YpAppEntry';
+import { UnifiedMobileApp } from "@/components/mobile-app/UnifiedMobileApp";
 
-export default async function StaffPage() {
-  await requireRole("staff");
-  return <YpAppEntry forcedRole="staff" />;
+export default function StaffPortalPage() {
+  return <UnifiedMobileApp initialScreen="staff-home" />;
 }
