@@ -1,67 +1,29 @@
-import { ClerkProvider } from "@clerk/nextjs";
-import type { Metadata, Viewport } from 'next';
-import localFont from 'next/font/local';
-import './globals.css';
-import './mobile-app.css';
-import { AppProviders } from '@/components/providers/AppProviders';
-import { cn } from "@/lib/utils";
+import type { Metadata } from "next";
+import "./globals.css";
 
-const geist = localFont({
-  src: './fonts/geist-latin-wght-normal.woff2',
-  variable: '--font-sans',
-  display: 'swap',
-});
-
-const plusJakarta = localFont({
-  src: './fonts/plus-jakarta-sans-latin-wght-normal.woff2',
-  variable: '--font-plus-jakarta',
-  display: 'swap',
-});
-
-const jetbrainsMono = localFont({
-  src: './fonts/jetbrains-mono-latin-wght-normal.woff2',
-  variable: '--font-jetbrains-mono',
-  display: 'swap',
-});
-
-const siteUrl = process.env.APP_URL;
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl && /^https?:\/\//.test(siteUrl) ? siteUrl : 'http://localhost:3000'),
-  title: 'YP Auto Rental',
+  title: "YP Auto Rental — Unified Mobile App",
   description:
-    'One App. Three Roles. Complete Car Rental Management for Customers, Staff, and Admin.',
-  openGraph: {
-    title: 'YP Auto Rental',
-    description:
-      'One App. Three Roles. Complete Car Rental Management for Customers, Staff, and Admin.',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'YP Auto Rental',
-    description:
-      'One App. Three Roles. Complete Car Rental Management for Customers, Staff, and Admin.',
-  },
+    "YP Auto Rental mobile experience for customers, staff, and admins — search, book, inspect, and manage Miami fleet rentals.",
 };
 
-export const viewport: Viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  themeColor: '#0B1F4B',
-};
-
-import { clerkConfigured } from '@/lib/rental-access';
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const content = <AppProviders>{children}</AppProviders>;
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
-    <html data-scroll-behavior="smooth" lang="en" className={cn(plusJakarta.variable, jetbrainsMono.variable, "font-sans", geist.variable)} suppressHydrationWarning>
-      <body className="min-h-screen bg-background text-foreground antialiased" suppressHydrationWarning>
-        {clerkConfigured() ? (
-          <ClerkProvider signInUrl="/sign-in/" signUpUrl="/sign-up/">
-            {content}
-          </ClerkProvider>
-        ) : content}
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="bg-background text-foreground antialiased" suppressHydrationWarning>
+        {children}
       </body>
     </html>
   );

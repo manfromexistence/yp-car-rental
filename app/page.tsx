@@ -1,7 +1,5 @@
-import "./mono-home.css";
-import { HomeEntry } from "@/components/mono/HomeEntry";
-import { YpMonoHome } from "@/components/mono/YpMonoHome";
+import { UnifiedMobileApp } from "@/components/mobile-app/UnifiedMobileApp";
 
 export default function HomePage() {
-  return <HomeEntry mono={<YpMonoHome />} />;
+  return <UnifiedMobileApp initialScreen="customer-home" />;
 }

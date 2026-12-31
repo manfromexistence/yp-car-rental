@@ -1,115 +1,61 @@
-export type UserRole = 'customer' | 'staff' | 'admin';
+export type BookingStatus =
+  | "Pending"
+  | "Confirmed"
+  | "Active"
+  | "Completed"
+  | "Cancelled"
+  | "Pending Payment"
+  | "On Hold"
+  | "Failed"
+  | "Waiting Confirmation";
 
-export type ViewMode = 'frame' | 'desktop';
+export type VehicleStatus = "Available" | "Rented" | "Maintenance";
 
-export type OnboardingStep =
-  | 'splash'
-  | 'welcome'
-  | 'role'
-  | 'auth'
-  | 'verify'
-  | 'profile';
-
-export type VehicleCategory = 'SUV' | 'Sedan' | 'Luxury' | 'Truck';
-
-export type TransmissionType = 'Auto' | 'Manual';
-
-export type FuelType = 'Gas' | 'Hybrid' | 'Electric';
-
-export type VehicleStatus = 'Available' | 'Rented' | 'Maintenance';
-
-export type BookingStatus = 'Confirmed' | 'Pending' | 'Active' | 'Completed' | 'Cancelled' | 'Pending Payment' | 'On Hold' | 'Failed' | 'Waiting Confirmation';
-
-export type InspectionCondition = 'Good' | 'Minor Issue' | 'Damage';
-
-export type PaymentMethodId = 'card' | 'paypal' | 'apple_pay' | 'google_pay';
-
-export type RentalMode = 'rent' | 'airport';
+export interface GpsTelemetry {
+  lat: number;
+  lng: number;
+  speedMph: number;
+  heading: string;
+  address: string;
+  lastPing: string;
+}
 
 export interface Vehicle {
-  addOns?: AddOnOption[];
-  dailyPrice?: number;
   id: string;
   name: string;
   subtitle: string;
-  category: VehicleCategory;
+  category: "SUV" | "Sedan" | "Luxury" | "Truck";
   year: number;
-  rating: number;
-  reviews: number;
-  weeklyPrice: number;
-  seats: number;
-  transmission: TransmissionType;
-  fuel: FuelType;
-  mpg: number;
-  imageUrl: string;
-  gallery: string[];
   plate: string;
   vin: string;
+  seats: number;
+  fuel: string;
+  pricePerDay: number;
+  weeklyPrice: number;
+  rating: number;
+  reviews: number;
   mileage: number;
-  location: string;
   status: VehicleStatus;
-  gps: {
-    lat: number;
-    lng: number;
-    speedMph: number;
-    lastPing: string;
-    heading: string;
-    address: string;
-  };
-  documents: {
-    registrationExpiry: string;
-    insuranceExpiry: string;
-    lastServiceDate: string;
-  };
-  features: string[];
+  imageUrl: string;
+  gps: GpsTelemetry;
 }
 
-export interface AddOnOption {
+export interface PaymentRecord {
   id: string;
-  name: string;
-  description: string;
-  pricePerWeek: number;
-  priceFlat?: number;
-}
-
-export interface SearchCriteria {
-  unit?: import('./operations').Unit;
-  coupon?: string;
-  mode: RentalMode;
-  pickupLocation: string;
-  returnLocation: string;
-  pickupDate: string;
-  returnDate: string;
-  pickupTime: string;
-  returnTime: string;
-}
-
-export interface InspectionRecord {
-  stage?: 'Pickup' | 'Return';
-  id: string;
-  bookingId: string;
-  vehicleId: string;
-  inspectorName: string;
-  completedAt: string;
-  mileage: number;
-  fuelLevel: number;
-  condition: InspectionCondition;
-  notes: string;
-  photos: string[];
+  amount: number;
+  kind: "payment" | "refund" | "deposit" | "release";
+  status: "verified" | "pending" | "void";
+  note?: string;
+  createdAt: string;
 }
 
 export interface Booking {
-  payments?: import('./operations').Entry[];
-  discount?: number;
-  coupon?: string;
-  securityDeposit?: number;
-  unit?: import('./operations').Unit;
   id: string;
-  vehicleId: string;
-  vehicleName: string;
   customerId: string;
   customerName: string;
   customerEmail: string;
+  vehicleId: string;
+  vehicleName: string;
   pickupLocation: string;
   returnLocation: string;
   pickupDate: string;
@@ -117,34 +63,22 @@ export interface Booking {
   pickupTime: string;
   returnTime: string;
   days: number;
-  addOnIds: string[];
   baseAmount: number;
+  addOnIds: string[];
   addOnsAmount: number;
+  discount?: number;
   taxAmount: number;
   totalAmount: number;
-  paymentMethod: PaymentMethodId;
+  paymentMethod: string;
   status: BookingStatus;
-  inspectionStatus: 'Pending' | 'Completed';
-  inspectionCondition?: InspectionCondition;
+  contractSigned: boolean;
+  signatureDataUrl?: string;
   assignedStaff?: string;
   createdAt: string;
-  contractSigned?: boolean;
-  contractSignatureDataUrl?: string;
+  payments?: PaymentRecord[];
 }
 
-export interface UserProfile {
-  fullName: string;
-  email: string;
-  phone: string;
-  dob: string;
-  licenseFrontUrl: string | null;
-  licenseBackUrl: string | null;
-  idPassportUrl: string | null;
-  emailVerified: boolean;
-  avatarInitials: string;
-}
-
-export interface CustomerRecord {
+export interface Customer {
   id: string;
   name: string;
   email: string;
@@ -153,7 +87,7 @@ export interface CustomerRecord {
   lifetimeSpend: number;
   verified: boolean;
   joinedDate: string;
-  status: 'Active' | 'Flagged';
+  status: string;
 }
 
 export interface StaffMember {
@@ -161,37 +95,26 @@ export interface StaffMember {
   name: string;
   email: string;
   roleTitle: string;
-  department: 'Operations' | 'Fleet Care' | 'Dispatch' | 'Management';
+  department: "Operations" | "Fleet Care" | "Dispatch" | "Management" | string;
+  status: "On Duty" | "Off Duty" | string;
   activeTasks: number;
-  status: 'On Duty' | 'Off Duty';
   permissions: string[];
-}
-
-export interface ChatMessage {
-  customerId?: string;
-  id: string;
-  sender: 'user' | 'support';
-  senderName: string;
-  text: string;
-  timestamp: string;
-}
-
-export interface NotificationItem {
-  id: string;
-  title: string;
-  detail: string;
-  timestamp: string;
-  read: boolean;
-  role: UserRole | 'all';
 }
 
 export interface AppSettings {
   businessName: string;
+  primaryBranch: string;
   supportEmail: string;
   supportPhone: string;
   taxRatePercent: number;
   minimumRentalDays: number;
-  primaryBranch: string;
   autoAssignStaff: boolean;
   smsNotifications: boolean;
+}
+
+export interface AddOnOption {
+  id: string;
+  name: string;
+  description: string;
+  pricePerWeek: number;
 }
