@@ -86,7 +86,7 @@ export function ReportsView() {
 
   const handleExport = () => {
     downloadCsv(
-      "yp-fleet-report.csv",
+      "nextkeysauto-fleet-report.csv",
       ["Vehicle", "Category", "Year", "Plate", "Weekly Rate", "Rating", "Reviews", "Mileage", "Status"],
       vehicles.map((v) => [
         v.name,
@@ -102,7 +102,7 @@ export function ReportsView() {
     );
     toast.add({
       title: "Fleet report exported",
-      description: `${vehicles.length} vehicles written to yp-fleet-report.csv`,
+      description: `${vehicles.length} vehicles written to nextkeysauto-fleet-report.csv`,
       type: "success",
     });
   };
@@ -111,7 +111,7 @@ export function ReportsView() {
     <div className="@container/main flex flex-col gap-4 md:gap-6">
       <PageHeader
         title="Reports"
-        description="YP Auto Rental performance analytics — revenue, fleet mix and rate benchmarking."
+        description="Nextkeysauto performance analytics — revenue, fleet mix and rate benchmarking."
       >
         <button
           type="button"

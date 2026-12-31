@@ -48,7 +48,7 @@ jobs:
       - name: Upload Android artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: yp-auto-rental-android
+          name: nextkeysauto-android
           path: |
             src-tauri/gen/android/app/build/outputs/apk/**/*.apk
             src-tauri/gen/android/app/build/outputs/bundle/**/*.aab
@@ -84,5 +84,5 @@ jobs:
       - name: Upload iOS artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: yp-auto-rental-ios
+          name: nextkeysauto-ios
           path: src-tauri/gen/apple/build/arm64/*.ipa

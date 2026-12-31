@@ -536,8 +536,8 @@ export function FleetView() {
       title: `Booking${created.length > 1 ? 's' : ''} confirmed · ${formatCurrency(grandTotal)}`,
       description:
         created.length === 1
-          ? `${created[0].id} · ${created[0].vehicleName} · ${customer.name} — saved to the shared YP store.`
-          : `${created.length} rental agreements created for ${customer.name} — saved to the shared YP store.`,
+          ? `${created[0].id} · ${created[0].vehicleName} · ${customer.name} — saved to the shared Nextkeysauto store.`
+          : `${created.length} rental agreements created for ${customer.name} — saved to the shared Nextkeysauto store.`,
       type: 'success',
     });
   };

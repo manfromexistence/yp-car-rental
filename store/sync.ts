@@ -62,7 +62,7 @@ export async function queueAction(
         options: SEED_ADD_ONS,
       });
 
-      const id = `YP-${Math.floor(1100 + Math.random() * 8800)}`;
+      const id = `NK-${Math.floor(1100 + Math.random() * 8800)}`;
       ids.push(id);
       app.addBooking({
         id,

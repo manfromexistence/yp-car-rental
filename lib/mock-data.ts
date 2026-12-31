@@ -244,7 +244,7 @@ export const SEED_STAFF: StaffMember[] = [
   {
     id: "staff-1",
     name: "Carlos Vega",
-    email: "carlos@ypautorental.com",
+    email: "carlos@nextkeysauto.com",
     roleTitle: "Operations Lead",
     department: "Operations",
     status: "On Duty",
@@ -254,7 +254,7 @@ export const SEED_STAFF: StaffMember[] = [
   {
     id: "staff-2",
     name: "Sofia Delgado",
-    email: "sofia@ypautorental.com",
+    email: "sofia@nextkeysauto.com",
     roleTitle: "Dispatch Coordinator",
     department: "Dispatch",
     status: "On Duty",
@@ -264,7 +264,7 @@ export const SEED_STAFF: StaffMember[] = [
   {
     id: "staff-3",
     name: "Jordan Hayes",
-    email: "jordan@ypautorental.com",
+    email: "jordan@nextkeysauto.com",
     roleTitle: "Fleet Inspector",
     department: "Fleet Care",
     status: "Off Duty",
@@ -274,7 +274,7 @@ export const SEED_STAFF: StaffMember[] = [
   {
     id: "staff-4",
     name: "Rachel Kim",
-    email: "rachel@ypautorental.com",
+    email: "rachel@nextkeysauto.com",
     roleTitle: "General Manager",
     department: "Management",
     status: "On Duty",
@@ -285,7 +285,7 @@ export const SEED_STAFF: StaffMember[] = [
 
 export const SEED_BOOKINGS: Booking[] = [
   {
-    id: "YP-4278",
+    id: "NK-4278",
     customerId: "cust-1",
     customerName: "Tahajjud Rahman",
     customerEmail: "tahajjud@email.com",
@@ -314,7 +314,7 @@ export const SEED_BOOKINGS: Booking[] = [
     ],
   },
   {
-    id: "YP-1041",
+    id: "NK-1041",
     customerId: "cust-2",
     customerName: "Devon Brooks",
     customerEmail: "devon.brooks@example.com",
@@ -343,7 +343,7 @@ export const SEED_BOOKINGS: Booking[] = [
     ],
   },
   {
-    id: "YP-1040",
+    id: "NK-1040",
     customerId: "cust-3",
     customerName: "Priya Nair",
     customerEmail: "priya.nair@example.com",
@@ -372,7 +372,7 @@ export const SEED_BOOKINGS: Booking[] = [
     ],
   },
   {
-    id: "YP-1039",
+    id: "NK-1039",
     customerId: "cust-4",
     customerName: "Marcus Reid",
     customerEmail: "marcus.reid@example.com",
@@ -400,9 +400,9 @@ export const SEED_BOOKINGS: Booking[] = [
 ];
 
 export const SEED_SETTINGS: AppSettings = {
-  businessName: "YP Auto Rental LLC",
+  businessName: "Nextkeysauto LLC",
   primaryBranch: "Miami Intl Airport (MIA) · 2100 NW 42nd Ave",
-  supportEmail: "ops@ypautorental.com",
+  supportEmail: "ops@nextkeysauto.com",
   supportPhone: "(305) 555-0199",
   taxRatePercent: 15,
   minimumRentalDays: 7,

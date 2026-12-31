@@ -19,8 +19,9 @@ import { useCmsStore } from "@/store/cms-store";
 import { useAppStore } from "@/store/useAppStore";
 import type { VehicleStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { YpLogoFull, YpLogoMark } from "@/components/mobile-app/Logo";
 
-const STORAGE_KEY = "yp-cms-content-v1";
+const STORAGE_KEY = "nextkeysauto-cms-content-v1";
 
 export default function CmsEditorPage() {
   const site = useCmsStore((s) => s.data.site);
@@ -86,20 +87,14 @@ export default function CmsEditorPage() {
             </Link>
             <div className="flex min-w-0 items-center gap-2.5">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#1D5BFF]">
-                <img
-                  src="/images/yp-mark-white.png"
-                  alt=""
-                  width={243}
-                  height={81}
-                  className="h-4.5 w-auto object-contain"
-                />
+                <YpLogoMark variant="dark" className="h-4.5 w-auto" />
               </span>
               <div className="min-w-0 leading-tight">
                 <h1 className="truncate text-sm font-bold text-[#0A1633]">
                   Website Editor (CMS)
                 </h1>
                 <p className="truncate text-[11px] text-slate-500">
-                  YP Auto Rental · Copy, banner &amp; fleet showcase
+                  Nextkeysauto · Copy, banner &amp; fleet showcase
                 </p>
               </div>
             </div>
@@ -293,16 +288,10 @@ export default function CmsEditorPage() {
             <aside className="space-y-4">
               <div className="overflow-hidden rounded-3xl border-[6px] border-[#0D1321] bg-white shadow-xl">
                 <div className="bg-[#0B1F4B] px-4 py-2 text-center text-[11px] font-medium text-white/95">
-                  {site.promoBanner || "YP Auto Rental"}
+                  {site.promoBanner || "Nextkeysauto"}
                 </div>
                 <div className="p-5 text-center">
-                  <img
-                    src="/images/yp-logo.png"
-                    alt="YP Auto Rental"
-                    width={160}
-                    height={56}
-                    className="mx-auto h-10 w-auto object-contain"
-                  />
+                  <YpLogoFull className="mx-auto h-10" />
                   <h3 className="mt-4 text-xl font-extrabold tracking-tight text-[#0A1633]">
                     {site.heroTitle || "Rent a Car"}
                   </h3>

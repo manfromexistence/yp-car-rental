@@ -21,7 +21,7 @@ import { PageHeader, StatusBadge } from "../_components/view-kit";
 const AGREEMENT_TERMS = [
   "Renter must hold a valid driver's license and be at least 21 years of age at pickup.",
   "Unlimited Florida mileage is included; tolls, traffic citations and fuel are the renter's responsibility.",
-  "Vehicle must be returned by the agreed date and time at the selected YP Auto Rental Miami location.",
+  "Vehicle must be returned by the agreed date and time at the selected Nextkeysauto Miami location.",
   "Free cancellation up to 24 hours before pickup; optional protection and add-ons are itemized upfront.",
 ];
 
@@ -65,7 +65,7 @@ function ContractDocument({
         <div className="flex items-center gap-2 text-[#1D5BFF]">
           <FileText className="size-4" />
           <span className="text-xs font-bold tracking-wider uppercase">
-            YP Auto Rental · Miami, FL
+            Nextkeysauto · Miami, FL
           </span>
         </div>
         <h2 className="mt-2 text-xl font-bold tracking-tight">

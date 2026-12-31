@@ -33,6 +33,7 @@ import {
 } from "@admin3/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 import { useAppStore } from "@/store/useAppStore";
+import { YpLogoMark } from "@/components/mobile-app/Logo";
 
 interface NavItem {
   title: string;
@@ -124,21 +125,15 @@ export function AdminSidebar({
         <Link
           href="/admin"
           prefetch={false}
-          aria-label="YP Auto Rental — Admin Desk"
+          aria-label="Nextkeysauto — Admin Desk"
           className="flex h-11 w-full items-center gap-2 rounded-lg px-2 transition-colors hover:bg-sidebar-accent group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:h-10 group-data-[collapsible=icon]:w-10 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
         >
           <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-gradient-to-br from-[#1D5BFF] to-[#2F6BFF]">
-            <img
-              src="/images/yp-mark-white.png"
-              alt=""
-              width={243}
-              height={81}
-              className="h-5 w-auto shrink-0 object-contain"
-            />
+            <YpLogoMark variant="dark" className="h-5 w-auto" />
           </span>
           <span className="flex min-w-0 flex-col leading-tight group-data-[collapsible=icon]:hidden">
             <span className="text-sm font-semibold whitespace-nowrap text-foreground">
-              YP Auto Rental
+              Nextkeysauto
             </span>
             <span className="text-muted-foreground text-xs whitespace-nowrap">
               Admin Desk
@@ -216,18 +211,12 @@ export function AdminSidebar({
             aria-hidden="true"
             className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#0B1F4B] ring-2 ring-white/10"
           >
-            <img
-              src="/images/yp-mark-white.png"
-              alt=""
-              width={243}
-              height={81}
-              className="h-5 w-auto max-w-full shrink-0 object-contain"
-            />
+            <YpLogoMark variant="dark" className="h-5 w-auto" />
           </span>
           <div className="min-w-0 leading-tight group-data-[collapsible=icon]:hidden">
-            <p className="truncate text-xs font-semibold">YP Operations Admin</p>
+            <p className="truncate text-xs font-semibold">Nextkeysauto Admin</p>
             <p className="text-muted-foreground truncate text-[11px]">
-              ops@ypautorental.com
+              ops@nextkeysauto.com
             </p>
           </div>
         </div>

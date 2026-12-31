@@ -8,11 +8,11 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "YP Auto Rental — Unified Mobile App",
+  title: "Nextkeysauto — Unified Mobile App",
   description:
-    "YP Auto Rental mobile experience for customers, staff, and admins — search, book, inspect, and manage Miami fleet rentals.",
+    "Nextkeysauto mobile experience for customers, staff, and admins — search, book, inspect, and manage Miami fleet rentals.",
   openGraph: {
-    title: "YP Auto Rental — Unified Mobile App",
+    title: "Nextkeysauto — Unified Mobile App",
     description:
       "Search, book, inspect, and manage Miami fleet rentals in one unified Customer, Staff, and Admin app.",
     type: "website",

@@ -29,7 +29,7 @@ export function CustomersView() {
     <div className="@container/main flex flex-col gap-4 md:gap-6">
       <PageHeader
         title="Customers"
-        description="Miami renters in the YP workspace — verification status, rental history and lifetime value."
+        description="Miami renters in the Nextkeysauto workspace — verification status, rental history and lifetime value."
       />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

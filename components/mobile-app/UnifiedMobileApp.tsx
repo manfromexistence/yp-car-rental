@@ -164,12 +164,12 @@ export function UnifiedMobileApp({
     addOnIds: [],
     paymentMethod: "card",
     agreedToTerms: true,
-    lastBookingId: "YP-4278",
+    lastBookingId: "NK-4278",
   });
 
   const [inspection, setInspection] = React.useState<InspectionState>({
     step: 1,
-    bookingId: "YP-4278",
+    bookingId: "NK-4278",
     mileage: "42,560 mi",
     fuelLevel: 80,
     condition: "Good",
@@ -247,10 +247,10 @@ export function UnifiedMobileApp({
   const handlePayNow = () => {
     const newId =
       extraBookingsCount === 0
-        ? "YP-4278"
-        : `YP-${4278 + extraBookingsCount}`;
+        ? "NK-4278"
+        : `NK-${4278 + extraBookingsCount}`;
 
-    if (extraBookingsCount > 0 || !bookings.some((b) => b.id === "YP-4278")) {
+    if (extraBookingsCount > 0 || !bookings.some((b) => b.id === "NK-4278")) {
       const booking: Booking = {
         id: newId,
         customerId: "cust-1",

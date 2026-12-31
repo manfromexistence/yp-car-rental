@@ -11,13 +11,13 @@ export default function AboutPage() {
       <main className="mx-auto max-w-[1160px] px-6 py-14 space-y-12">
         <div className="max-w-2xl">
           <p className="text-xs font-bold uppercase tracking-widest text-[#1D5BFF]">
-            About YP Auto Rental
+            About Nextkeysauto
           </p>
           <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-[#0B1F4B]">
             One platform designed for drivers, field staff, and operators.
           </h1>
           <p className="mt-4 text-base leading-relaxed text-[#64748B]">
-            YP Auto Rental replaces clipboards, airport desk queues, and disconnected fleet spreadsheets with one real-time operational workspace — delivering faster pickups for renters and total clarity for managers.
+            Nextkeysauto replaces clipboards, airport desk queues, and disconnected fleet spreadsheets with one real-time operational workspace — delivering faster pickups for renters and total clarity for managers.
           </p>
         </div>
 

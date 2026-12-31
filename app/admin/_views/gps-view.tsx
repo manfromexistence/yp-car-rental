@@ -176,7 +176,7 @@ export function GpsView() {
           <CardHeader>
             <CardTitle>Live Miami Fleet Map</CardTitle>
             <CardDescription>
-              {vehicles.length} vehicles streaming GPS to the YP operations desk
+              {vehicles.length} vehicles streaming GPS to the Nextkeysauto operations desk
             </CardDescription>
           </CardHeader>
           <CardContent className="px-4 md:px-6">

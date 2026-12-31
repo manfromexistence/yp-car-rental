@@ -150,7 +150,7 @@ export function BookingsView() {
     <div className="@container/main flex flex-col gap-4 md:gap-6">
       <PageHeader
         title="Bookings"
-        description="Search reservations and update booking status in real time — synced with the shared YP Zustand store."
+        description="Search reservations and update booking status in real time — synced with the shared Nextkeysauto Zustand store."
       >
         <button
           type="button"
@@ -262,7 +262,7 @@ export function BookingsView() {
                 {filtered.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="text-muted-foreground px-4 py-12 text-center">
-                      No bookings match your search. New customer bookings from the YP
+                      No bookings match your search. New customer bookings from the Nextkeysauto
                       app appear here automatically.
                     </td>
                   </tr>
@@ -351,7 +351,7 @@ export function BookingsView() {
           </div>
           <p className="text-muted-foreground text-xs">
             Showing {filtered.length} of {bookings.length} live workspace bookings.
-            Changes update the shared store instantly and persist with the YP app.
+            Changes update the shared store instantly and persist with the Nextkeysauto app.
           </p>
         </CardContent>
       </Card>

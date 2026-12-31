@@ -59,7 +59,7 @@ function InvoiceModal({ booking, onClose }: { booking: Booking; onClose: () => v
           <div>
             <div className="flex items-center gap-2 text-[#1D5BFF]">
               <ReceiptText className="size-4" />
-              <span className="text-xs font-bold tracking-wider uppercase">YP Auto Rental · Miami, FL</span>
+              <span className="text-xs font-bold tracking-wider uppercase">Nextkeysauto · Miami, FL</span>
             </div>
             <h2 className="mt-2 text-xl font-bold tracking-tight">{invoiceNumber(booking)}</h2>
             <p className="text-muted-foreground mt-1 text-xs">
@@ -179,7 +179,7 @@ export function InvoicesView() {
 
   const handleExport = () => {
     downloadCsv(
-      "yp-invoices.csv",
+      "nextkeysauto-invoices.csv",
       [
         "Invoice",
         "Booking",
@@ -217,7 +217,7 @@ export function InvoicesView() {
     <div className="@container/main flex flex-col gap-4 md:gap-6">
       <PageHeader
         title="Invoices"
-        description="Finance & orders — receipts generated from confirmed YP bookings, with taxes and add-ons itemized."
+        description="Finance & orders — receipts generated from confirmed Nextkeysauto bookings, with taxes and add-ons itemized."
       >
         <button
           type="button"

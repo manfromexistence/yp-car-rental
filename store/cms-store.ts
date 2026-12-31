@@ -50,7 +50,7 @@ interface CmsState {
 
 export const INITIAL_CMS_SITE: CmsSiteContent = {
   heroTitle: "Rent a Car Easily & Quickly",
-  heroSubtitle: "Find, book, and drive your favorite car with YP Auto Rental.",
+  heroSubtitle: "Find, book, and drive your favorite car with Nextkeysauto.",
   promoBanner: "Airport pickup available daily · 7-day minimum on weekly specials",
   supportPhone: SEED_SETTINGS.supportPhone,
   supportEmail: SEED_SETTINGS.supportEmail,

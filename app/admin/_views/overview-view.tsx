@@ -82,7 +82,7 @@ export function OverviewView() {
     <div className="@container/main flex flex-col gap-4 md:gap-6">
       <PageHeader
         title="Overview"
-        description="YP Auto Rental Miami operations — live revenue, bookings, fleet and customer pulse."
+        description="Nextkeysauto Miami operations — live revenue, bookings, fleet and customer pulse."
       >
         <Link
           href="/admin/fleet"
@@ -260,7 +260,7 @@ export function OverviewView() {
           <CardHeader>
             <CardTitle>Recent Bookings</CardTitle>
             <CardDescription>
-              Live from the shared YP workspace booking store
+              Live from the shared Nextkeysauto workspace booking store
             </CardDescription>
             <CardAction>
               <Link

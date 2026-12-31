@@ -103,7 +103,7 @@ export function SettingsView() {
     setDirty(false);
     toast.add({
       title: "Settings saved",
-      description: "YP Auto Rental workspace settings updated for the shared app.",
+      description: "Nextkeysauto workspace settings updated for the shared app.",
       type: "success",
     });
   };
@@ -117,7 +117,7 @@ export function SettingsView() {
     <div className="@container/main flex flex-col gap-4 md:gap-6">
       <PageHeader
         title="Settings"
-        description="Business profile, rental rules and notification preferences for YP Auto Rental Miami."
+        description="Business profile, rental rules and notification preferences for Nextkeysauto Miami."
       >
         <Link
           href="/cms"
@@ -183,7 +183,7 @@ export function SettingsView() {
                 Rental Rules
               </CardTitle>
               <CardDescription>
-                Applied to bookings and quotes created across the YP app
+                Applied to bookings and quotes created across the Nextkeysauto app
               </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 sm:grid-cols-2">
@@ -257,7 +257,7 @@ export function SettingsView() {
                 Workspace Shortcuts
               </CardTitle>
               <CardDescription>
-                Quick access to the rest of the YP Auto Rental platform
+                Quick access to the rest of the Nextkeysauto platform
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-2 text-sm">
@@ -307,7 +307,7 @@ export function SettingsView() {
           <p className="text-muted-foreground text-xs">
             {dirty
               ? "You have unsaved changes."
-              : "All workspace settings are in sync with the shared YP store."}
+              : "All workspace settings are in sync with the shared Nextkeysauto store."}
           </p>
           <div className="flex gap-2">
             <button

@@ -12,9 +12,9 @@ import { AdminShell } from "./_components/admin-shell";
 import "@/app/admin3/globals.css";
 
 export const metadata: Metadata = {
-  title: "YP Auto Rental — Admin",
+  title: "Nextkeysauto — Admin",
   description:
-    "YP Auto Rental Studio Admin for Miami operations: revenue overview, bookings, fleet, customers, staff, GPS tracking, contracts and reports.",
+    "Nextkeysauto Studio Admin for Miami operations: revenue overview, bookings, fleet, customers, staff, GPS tracking, contracts and reports.",
 };
 
 export default async function AdminLayout({ children }: Readonly<{ children: ReactNode }>) {

@@ -227,7 +227,7 @@ export function CustomerHomeScreen({
         <YpHeaderLockup />
         <button
           type="button"
-          onClick={() => onNotify("Your Nissan Altima (#YP-4278) is confirmed for Jan 10.")}
+          onClick={() => onNotify("Your Nissan Altima (#NK-4278) is confirmed for Jan 10.")}
           aria-label="Notifications"
           className="relative flex size-10 items-center justify-center rounded-full text-[#0B2253] hover:bg-slate-100"
         >
@@ -1477,11 +1477,11 @@ export function ConfirmationScreen({
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
       "BEGIN:VEVENT",
-      `SUMMARY:YP Auto Rental — ${vehicle.name} (#${bookingId})`,
+      `SUMMARY:Nextkeysauto — ${vehicle.name} (#${bookingId})`,
       `DTSTART:${start}T100000`,
       `DTEND:${end}T100000`,
       `LOCATION:${search.pickupLocation}`,
-      "DESCRIPTION:Confirmed reservation with YP Auto Rental.",
+      "DESCRIPTION:Confirmed reservation with Nextkeysauto.",
       "END:VEVENT",
       "END:VCALENDAR",
     ].join("\r\n");
@@ -1489,7 +1489,7 @@ export function ConfirmationScreen({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `YP-Auto-Rental-${bookingId}.ics`;
+    a.download = `Nextkeysauto-${bookingId}.ics`;
     a.click();
     URL.revokeObjectURL(url);
     onNotify("Calendar invite downloaded");
@@ -1664,7 +1664,7 @@ export function CustomerChatScreen({
     {
       id: 1,
       sender: "agent",
-      text: "Hi Tahajjud! Welcome to YP Auto Rental support. How can we help with your upcoming Nissan Altima pickup?",
+      text: "Hi Tahajjud! Welcome to Nextkeysauto support. How can we help with your upcoming Nissan Altima pickup?",
       time: "9:38 AM",
     },
     {
@@ -1700,7 +1700,7 @@ export function CustomerChatScreen({
         {
           id: Date.now() + 1,
           sender: "agent",
-          text: "Got it — our Miami dispatch desk has noted your request on booking #YP-4278.",
+          text: "Got it — our Miami dispatch desk has noted your request on booking #NK-4278.",
           time: now,
         },
       ]);
@@ -1711,10 +1711,10 @@ export function CustomerChatScreen({
     <div className="flex h-full w-full flex-col bg-white">
       <header className="flex shrink-0 items-center gap-3 border-b border-slate-100 px-4 pt-3.5 pb-3">
         <div className="flex size-10 items-center justify-center rounded-full bg-[#0E51D9] text-[13px] font-bold text-white">
-          YP
+          NK
         </div>
         <div>
-          <h1 className="text-[15px] font-extrabold text-[#0A1633]">YP Support Desk</h1>
+          <h1 className="text-[15px] font-extrabold text-[#0A1633]">Nextkeysauto Support</h1>
           <p className="text-[11px] font-medium text-emerald-600">
             Online · Avg reply 2 min
           </p>

@@ -6,6 +6,7 @@ import { ExternalLink } from "lucide-react";
 
 import { Separator } from "@admin3/components/ui/separator";
 import { SidebarTrigger } from "@admin3/components/ui/sidebar";
+import { YpLogoMark } from "@/components/mobile-app/Logo";
 
 const PAGE_TITLES: Record<string, string> = {
   "/admin": "Overview",
@@ -45,7 +46,7 @@ export function AdminHeader() {
           <div className="flex min-w-0 items-baseline gap-2">
             <span className="truncate text-sm font-semibold">{title}</span>
             <span className="text-muted-foreground hidden truncate text-xs sm:inline">
-              YP Auto Rental — Admin
+              Nextkeysauto — Admin
             </span>
           </div>
         </div>
@@ -63,13 +64,7 @@ export function AdminHeader() {
             aria-hidden="true"
             className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#0B1F4B]"
           >
-            <img
-              src="/images/yp-mark-white.png"
-              alt=""
-              width={243}
-              height={81}
-              className="h-5 w-auto object-contain"
-            />
+            <YpLogoMark variant="dark" className="h-5 w-auto" />
           </span>
         </div>
       </div>

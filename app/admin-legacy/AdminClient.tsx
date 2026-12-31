@@ -7,7 +7,7 @@ export default function AdminClient() {
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
       <h1 className="text-xl font-semibold">Legacy Admin Disabled</h1>
       <p className="text-muted-foreground max-w-md text-sm">
-        This legacy route required dependencies that were not imported. Use the main YP Auto Rental Admin Desk instead.
+        This legacy route required dependencies that were not imported. Use the main Nextkeysauto Admin Desk instead.
       </p>
       <Link
         href="/admin"

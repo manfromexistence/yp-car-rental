@@ -37,13 +37,13 @@ export function SplashScreen({
     <button
       type="button"
       onClick={onEnter}
-      aria-label="Enter YP Auto Rental"
+      aria-label="Enter Nextkeysauto"
       className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-[#061536] text-white"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/images/splash-hero-car.jpg"
-        alt="YP Auto Rental luxury sedan"
+        alt="Nextkeysauto luxury sedan"
         className="absolute inset-0 h-full w-full object-cover object-bottom"
       />
       <div className="absolute inset-0 bg-gradient-to-b from-[#0B2253]/85 via-[#07183D]/55 to-transparent" />
@@ -74,7 +74,7 @@ export function SplashScreen({
 const ONBOARDING_SLIDES = [
   {
     title: "Rent a Car\nEasily & Quickly",
-    desc: "Find, book, and drive your favorite car with YP Auto Rental.",
+    desc: "Find, book, and drive your favorite car with Nextkeysauto.",
   },
   {
     title: "Instant Airport\n& City Pickup",
@@ -456,7 +456,7 @@ export function SignInScreen({
             Sign In
           </h1>
           <p className="mt-1 text-[13px] text-slate-500">
-            Access your YP Auto Rental account
+            Access your Nextkeysauto account
           </p>
         </div>
 

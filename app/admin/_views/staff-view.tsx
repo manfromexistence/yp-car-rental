@@ -25,7 +25,7 @@ export function StaffView() {
     <div className="@container/main flex flex-col gap-4 md:gap-6">
       <PageHeader
         title="Staff"
-        description="YP Auto Rental Miami crew — duty status, departments, active tasks and portal permissions."
+        description="Nextkeysauto Miami crew — duty status, departments, active tasks and portal permissions."
       >
         <Link
           href="/staff?autostart=1"
